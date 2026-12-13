@@ -1,0 +1,671 @@
+/* ---------------- board ---------------- */
+
+.board {
+  container-type: inline-size;
+  width: min(100%, var(--board-span, min(var(--cols) * var(--cell-max), (100dvh - var(--board-budget)) * var(--ratio))));
+  aspect-ratio: var(--ratio);
+  --board-pad: 6px;
+  --board-gap: 5px;
+  position: relative;
+  border: 1px solid #3d5470;
+  transition: box-shadow calc(400ms * var(--site-motion));
+}
+
+.board.is-won {
+  box-shadow:
+    0 0 0 1px #86efac44,
+    0 14px 40px #00000066,
+    0 0 56px #86efac22,
+    inset 0 0 40px #0a0f16b3;
+}
+
+.board-cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.cell {
+  position: relative;
+}
+
+/* void: a shaft drilled through the plate — a rim of plate material around the
+   opening, inverse lighting inside (dark top shadow, lit far wall at the bottom)
+   so it reads as a hole, never as a flat black tile */
+.cell-void {
+  box-shadow:
+    inset 0 1px 0 #ffffff1f,
+    inset 0 -2px 4px #00000040,
+    inset 0 0 0 1px #ffffff0f;
+}
+
+.cell-void::before {
+  content: "";
+  position: absolute;
+}
+
+/* wall: a solid raised block — top bevel light, bottom shade, no hatch */
+.cell-wall {
+  background: linear-gradient(180deg, #3d5470 0%, #2a3a50 55%, #1c2836 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffff33,
+    inset 0 -3px 0 #00000080,
+    inset 0 0 0 1px #5d6f82;
+}
+
+/* exit: a green goal plate carrying a doorway-and-arrow glyph */
+
+.exit-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exit-glyph {
+  width: 62%;
+  height: 62%;
+  color: var(--dl-exit);
+  filter: drop-shadow(0 0 4px #86efac59);
+  animation: exit-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes exit-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.88);
+    opacity: 0.6;
+  }
+}
+
+.board-traces {
+  position: absolute;
+  left: calc(var(--board-pad) - var(--board-gap) / 2);
+  top: calc(var(--board-pad) - var(--board-gap) / 2);
+  width: calc(100% - var(--board-pad) - var(--board-pad) + var(--board-gap));
+  height: calc(100% - var(--board-pad) - var(--board-pad) + var(--board-gap));
+  pointer-events: none;
+  z-index: 3;
+  animation: fade-in calc(140ms * var(--site-motion)) ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.trace {
+  fill: none;
+  stroke-width: 0.07;
+  stroke-dasharray: 0.16 0.12;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.trace-h {
+  stroke: var(--dl-h);
+}
+
+.trace-v {
+  stroke: var(--dl-v);
+}
+
+.trace-player {
+  stroke: var(--dl-player);
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2px;
+  stroke-dasharray: 4px 5px;
+}
+
+.trace-blocked {
+  stroke: var(--dl-warn);
+  stroke-dasharray: 0.08 0.1;
+  opacity: 0.7;
+}
+
+.entity {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    left calc(220ms * var(--site-motion)) cubic-bezier(0.3, 1.25, 0.45, 1),
+    top calc(220ms * var(--site-motion)) cubic-bezier(0.3, 1.25, 0.45, 1);
+}
+
+.tray-slot {
+  z-index: 4;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tray-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow calc(150ms * var(--site-motion));
+}
+
+.tray-h {
+  width: 90%;
+  height: 56%;
+  border-radius: 999px;
+  border: 2px solid var(--dl-h);
+  background:
+    linear-gradient(180deg, #67e8f959 0%, #67e8f926 45%, #0b101766 100%);
+  box-shadow:
+    0 1px 3px #0000004d,
+    0 0 7px #67e8f926,
+    inset 0 1px 0 #ffffff2e,
+    inset 0 -1px 3px #00000040;
+  color: var(--dl-h);
+}
+
+.tray-v {
+  width: 56%;
+  height: 90%;
+  border-radius: 999px;
+  border: 2px solid var(--dl-v);
+  background:
+    linear-gradient(90deg, #f5c77a59 0%, #f5c77a26 45%, #0b101766 100%);
+  box-shadow:
+    1px 0 3px #0000004d,
+    0 0 7px #f5c77a26,
+    inset 1px 0 0 #ffffff2e,
+    inset -1px 0 3px #00000040;
+  color: var(--dl-v);
+}
+
+.tray-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  box-sizing: border-box;
+  opacity: 1;
+}
+
+/* empty key socket: a dashed keyhole waiting for a direction key */
+.tray-socket {
+  position: relative;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.tray-socket::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* a keyed tray is alive: soft breathing glow; idle trays rest dimmer */
+.tray-slot.is-keyed .tray-body {
+  animation: tray-live 3.2s ease-in-out infinite;
+}
+
+.tray-slot:not(.is-keyed) .tray-body {
+  opacity: 0.88;
+}
+
+@keyframes tray-live {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.22);
+  }
+}
+
+/* thruster flare when the tray moved this turn */
+.move-flare {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px currentColor;
+  opacity: 0;
+  animation: flare-out calc(480ms * var(--site-motion)) ease-out;
+  pointer-events: none;
+}
+
+@keyframes flare-out {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.tray-slot.is-blocked .tray-body {
+  animation: tray-shake calc(380ms * var(--site-motion)) ease;
+}
+
+/* a vertical tray was stopped along its own axis, so it recoils along it too */
+.tray-slot.is-blocked .tray-v {
+  animation-name: tray-shake-v;
+}
+
+@keyframes tray-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -2px 0;
+  }
+}
+
+@keyframes tray-shake-v {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0 -3px;
+  }
+  50% {
+    translate: 0 3px;
+  }
+  75% {
+    translate: 0 -2px;
+  }
+}
+
+.tray-key {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(13px * var(--site-type));
+  font-weight: 700;
+  background: radial-gradient(circle at 38% 30%, #1d2a3a, #0b1017 74%);
+  border: 1px solid currentColor;
+  box-shadow: 0 0 5px currentColor, inset 0 1px 0 #ffffff22;
+  animation: key-in calc(220ms * var(--site-motion)) ease;
+}
+
+/* keep the key badge readable while the player rides the tray */
+.tray-slot.has-rider .tray-key {
+  width: 30%;
+  font-size: calc(11px * var(--site-type));
+}
+
+.tray-slot.has-rider .tray-h .tray-key {
+  left: 5%;
+}
+
+.tray-slot.has-rider .tray-v .tray-key {
+  top: 5%;
+}
+
+/* a ridden tray parks its key badge on the near end, exactly where the first
+   orientation chevron sits — drop that chevron instead of showing it half
+   covered. The capsule shape and the far chevron still read as H / V. */
+.tray-slot.has-rider.is-keyed .tray-arrows path:first-child {
+  opacity: 0;
+}
+
+@keyframes key-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* the recovered key leaves the tray and hands over to the empty socket */
+.tray-key.key-out {
+  animation: key-out calc(260ms * var(--site-motion)) ease forwards;
+}
+
+@keyframes key-out {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.18);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+.tray-id {
+  position: absolute;
+  top: 5%;
+  left: 7%;
+  font-size: clamp(8px, 9cqw / var(--cols, 6), 12px);
+  line-height: 1;
+  font-weight: 650;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--site-muted);
+  opacity: 0;
+  transition: opacity calc(140ms * var(--site-motion));
+  user-select: none;
+}
+
+/* the bay index is a locator, not decoration: show it on hover, select, flash */
+.tray-slot:hover .tray-id,
+.tray-slot.is-selected .tray-id,
+.tray-slot.is-flash .tray-id {
+  opacity: 0.9;
+}
+
+.tray-slot.is-selected .tray-body {
+  outline: 2px dashed #ffffffa1;
+  outline-offset: 3px;
+}
+
+/* Keep keyboard focus visible without drawing a hard square around the cell. */
+.tray-slot:focus-visible {
+  outline: none;
+}
+
+.tray-slot:focus-visible .tray-body {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 4px;
+}
+
+.tray-slot.is-flash .tray-body {
+  animation: tray-flash 0.7s ease 2;
+}
+
+@keyframes tray-flash {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.9);
+  }
+}
+
+.tray-slot.is-blocker .tray-body {
+  outline: 2px solid var(--dl-warn);
+  outline-offset: 3px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--dl-warn) 55%, transparent);
+}
+
+.blocked-mark {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  display: grid;
+  place-items: center;
+  width: clamp(12px, 24%, 22px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  color: var(--dl-warn);
+  background: var(--site-bg);
+  border-radius: 50%;
+  font: 700 clamp(10px, 1.5vmin, 14px)/1 var(--site-font);
+  animation: blocked-pop calc(420ms * var(--site-motion)) ease;
+}
+
+.blocked-mark.can-move { color: var(--site-accent); }
+
+@keyframes blocked-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+}
+
+.player-slot {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.player-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid #f4f7fb2e;
+  border-radius: 50%;
+  animation: halo-breathe 3.4s ease-in-out infinite;
+  transition: width calc(180ms * var(--site-motion));
+}
+
+.player-slot.is-riding .player-halo {
+  width: 44%;
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.35;
+  }
+}
+
+.player-core {
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c9d6e8 72%);
+  transition: width calc(180ms * var(--site-motion));
+}
+
+.player-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 46%;
+  aspect-ratio: 1;
+  border: 1.5px solid #f4f7fb99;
+  border-radius: 50%;
+  animation: ripple-out calc(520ms * var(--site-motion)) ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple-out {
+  from {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* A refused move has to be visible on the board, not only in the hint bar: the
+   token lunges the way it was asked to go and springs straight back. */
+.player-bump {
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c9d6e8 72%);
+  opacity: 0;
+  animation: bump-lunge calc(320ms * var(--site-motion)) cubic-bezier(0.3, 1.4, 0.5, 1);
+  pointer-events: none;
+}
+
+.player-slot.is-riding .player-bump {
+  inset: 37%;
+}
+
+@keyframes bump-lunge {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  28% {
+    transform: translate(var(--bump-x), var(--bump-y));
+    opacity: 0.6;
+  }
+  62% {
+    transform: translate(0, 0);
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+
+/* waiting is a real turn: a quiet ring confirms it without pretending to move */
+.player-pulse {
+  position: absolute;
+  inset: 22%;
+  border: 1.5px solid #f4f7fb70;
+  border-radius: 50%;
+  opacity: 0;
+  animation: wait-pulse calc(460ms * var(--site-motion)) ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes wait-pulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.player-slot.is-riding .player-core {
+  width: 26%;
+  box-shadow: 0 0 8px #f4f7fb77, 0 0 2px #ffffff99;
+}
+
+.ghost-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  animation: fade-in calc(140ms * var(--site-motion)) ease;
+}
+
+.ghost {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ghost-tray::before {
+  content: "";
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+
+.ghost-h {
+  color: var(--dl-h);
+}
+
+.ghost-h::before {
+  width: 84%;
+  height: 50%;
+}
+
+.ghost-v {
+  color: var(--dl-v);
+}
+
+.ghost-v::before {
+  width: 50%;
+  height: 84%;
+}
+
+.ghost-player::before {
+  content: "";
+  width: 42%;
+  aspect-ratio: 1;
+  border: 1.5px dashed var(--dl-player);
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+.ghost-blocked {
+  color: var(--dl-warn);
+  font-size: calc(13px * var(--site-type));
+  opacity: 0.9;
+}
+
+/* Paired motors carry the same chain mark. It stays inside the cell and
+   clear of the key, rider and blocked-state indicator. */
+.link-mark {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  width: clamp(13px, 27%, 26px);
+  aspect-ratio: 1;
+  padding: 2px;
+  color: var(--site-fg);
+  background: var(--site-bg);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-link="on"] .link-mark {
+  background: var(--dl-exit);
+  color: var(--site-bg);
+}
+[data-link="waiting"] .link-mark {
+  color: var(--site-bg);
+  background: var(--site-accent);
+  box-shadow: 0 0 9px var(--site-accent);
+}
+.link-count { color: var(--site-muted); font: 600 11px var(--font-mono); }

@@ -1,0 +1,320 @@
+/* ---------------- tray panel ---------------- */
+
+.panel-zone {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hud-right .traypanel {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.hud-right .traypanel-head {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--site-space));
+  width: 100%;
+}
+
+.hud-right .traypanel-head .traypanel-title {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.hud-right .traypanel-close {
+  flex: none;
+  width: calc(26px * var(--site-space));
+  height: calc(26px * var(--site-space));
+  justify-content: center;
+  padding: 0;
+  font-size: calc(11px * var(--site-type));
+  color: var(--site-muted);
+}
+
+.hud-right .traypanel-options {
+  width: 100%;
+  justify-content: center;
+}
+
+/* equal lend/recover targets share one row, so two options never stack the card
+   taller than the empty socket it replaces */
+.hud-right .traypanel-options .opt {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hud-right .traypanel-options .traypanel-note {
+  flex: 1 0 100%;
+  text-align: center;
+}
+
+.traypanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8px * var(--site-space));
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  background: linear-gradient(180deg, #182433, #131c29);
+  padding: calc(8px * var(--site-space)) calc(12px * var(--site-space));
+  animation: panel-in calc(160ms * var(--site-motion)) ease;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.traypanel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(13px * var(--site-type));
+  color: var(--site-muted);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot-h {
+  background: var(--dl-h);
+  box-shadow: 0 0 4px var(--dl-h);
+}
+
+.dot-v {
+  background: var(--dl-v);
+  box-shadow: 0 0 4px var(--dl-v);
+}
+
+.traypanel-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(8px * var(--site-space));
+}
+
+.traypanel-note {
+  font-size: calc(12px * var(--site-type));
+  color: var(--site-muted);
+}
+
+.opt-lend.key-h {
+  color: var(--dl-h);
+  border-color: #67e8f966;
+}
+
+.opt-lend.key-v {
+  color: var(--dl-v);
+  border-color: #f5c77a66;
+}
+
+.opt-recover {
+  color: var(--dl-exit);
+  border-color: #86efac55;
+}
+
+.traypanel .opt.is-armed {
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+  color: var(--site-on-accent);
+  font-weight: 650;
+}
+
+.opt-close {
+  padding: calc(5px * var(--site-space)) calc(9px * var(--site-space));
+  color: var(--site-muted);
+}
+
+/* ---------------- controls ---------------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(20px * var(--site-space));
+  flex-wrap: wrap;
+}
+
+.dpad {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left wait right"
+    ". down .";
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 6px;
+}
+
+.dpad-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid var(--site-border);
+  color: var(--site-fg);
+  cursor: pointer;
+  transition:
+    border-color calc(150ms * var(--site-motion)),
+    box-shadow calc(150ms * var(--site-motion)),
+    transform calc(100ms * var(--site-motion));
+}
+
+/* Keyboard shortcuts drive these buttons without ever pressing them, so the
+   press has to be drawn: a short lit rim that fades. */
+.press-echo {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--site-accent);
+  border-radius: inherit;
+  background: #67e8f91f;
+  box-shadow: inset 0 2px 4px #0a0f1666, 0 0 8px #67e8f933;
+  opacity: 0;
+  animation: press-echo calc(240ms * var(--site-motion)) ease-out;
+  pointer-events: none;
+}
+
+@keyframes press-echo {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.dpad-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 2px #0a0f1666;
+}
+
+.dpad-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dpad-wait {
+  font-size: calc(15px * var(--site-type));
+  line-height: 1;
+  color: var(--site-muted);
+}
+
+.dpad-wait-dot {
+  width: 4px;
+  height: 4px;
+  margin-bottom: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dpad-wait-text {
+  font-size: calc(11px * var(--site-type));
+  line-height: 1;
+  color: var(--site-muted);
+}
+
+.control-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8px * var(--site-space));
+}
+
+/* undo / restart also echo keyboard presses, so their rim needs a containing block */
+.control-side .btn {
+  position: relative;
+  justify-content: center;
+}
+
+/* the restart button doubles as the challenge restart counter ("重来 2/3") */
+.restart-btn.is-spent {
+  color: var(--site-muted);
+  border-style: dashed;
+}
+
+/* ---------------- hint bar ---------------- */
+
+.hintbar {
+  width: 100%;
+  max-width: 640px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: calc(12.5px * var(--site-type));
+  color: var(--site-muted);
+  padding: calc(6px * var(--site-space)) calc(12px * var(--site-space));
+  border-radius: var(--site-radius);
+  border: 1px solid transparent;
+}
+
+.hintbar.is-hint {
+  color: var(--site-fg);
+  border-color: var(--site-border);
+  justify-content: space-between;
+  text-align: left;
+  animation: panel-in calc(160ms * var(--site-motion)) ease;
+}
+
+.hintbar.is-flash {
+  animation: panel-in calc(140ms * var(--site-motion)) ease;
+}
+
+/* must follow .is-hint / .is-flash: same specificity, so source order decides
+   whether a bar that is on its way out still replays its entry */
+.hintbar.is-leaving {
+  animation: panel-out calc(180ms * var(--site-motion)) ease forwards;
+}
+
+@keyframes panel-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.hintbar.flash-warn {
+  color: #fca5a5;
+  background: #f8717114;
+  border-color: #f8717133;
+}
+
+.hintbar.flash-info {
+  color: var(--site-accent);
+  background: #67e8f910;
+  border-color: #67e8f933;
+}
+
+.hintbar-close {
+  background: none;
+  border: none;
+  color: var(--site-muted);
+  cursor: pointer;
+  font-size: calc(12px * var(--site-type));
+  padding: 2px 4px;
+  flex: none;
+}

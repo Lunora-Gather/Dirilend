@@ -1,0 +1,172 @@
+/* Board tools live on a single rail. Occupancy never changes its height. */
+.board-column .board-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 14px);
+  width: 100%;
+  min-width: 0;
+  height: var(--info);
+  white-space: nowrap;
+  font: 600 13px/1.25 var(--site-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  opacity: 1;
+}
+
+/* The opening lesson reveals its tray on the first step. Keep the hint
+   stationary there and center all visible tools together on later boards. */
+[data-shallow] .board-meta:has(.ask-hint) {
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  grid-template-areas: "tray score hint .";
+}
+.board-meta:has(.ask-hint) .benchmark { grid-area: score; }
+.board-meta .ask-hint { grid-area: hint; }
+.board-meta:has(.ask-hint) .nearby {
+  order: -1;
+  grid-area: tray;
+  justify-self: end;
+  padding-inline: 6px;
+  gap: 4px;
+}
+.personal-best {
+  margin-inline-start: 10px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--rim);
+}
+
+.board-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 46px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--site-accent);
+  background: color-mix(in srgb, currentColor 7%, var(--site-surface));
+  border: 1px solid color-mix(in srgb, currentColor 26%, var(--site-border));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.board-tool.tool-V, .board-tool.daily-exit { color: var(--dl-v); }
+.board-tool:is(:hover, :focus-visible, [aria-pressed="true"]) { border-color: currentColor; }
+.board-tool:active { background: color-mix(in srgb, currentColor 17%, var(--site-surface)); }
+.board-tool.nearby span { font-size: 18px; }
+.benchmark { color: var(--site-muted); }
+.cockpit[data-cue="right"] .dpad-right,
+.cockpit[data-cue="left"] .dpad-left,
+.cockpit[data-cue="up"] .dpad-up,
+.cockpit[data-cue="down"] .dpad-down,
+.cockpit[data-cue="wait"] .dpad-wait {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 1px;
+  color: var(--site-accent);
+}
+.cockpit[data-cue] .tray-slot.is-flash .tray-body { outline: 2px solid currentColor; outline-offset: 2px; }
+.tray-slot.is-near .tray-id { opacity: 1; }
+.tray-slot.is-near .tray-body { border-color: currentColor; }
+
+@media (max-width: 640px) and (orientation: portrait),
+       (max-height: 560px) and (orientation: landscape),
+       (max-width: 980px) and (max-height: 640px) and (orientation: landscape) {
+  .hud-right .traypanel {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 4px;
+    gap: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  .hud-right .traypanel-head { display: contents; }
+  .hud-right .traypanel-head .traypanel-title { flex: none; font-size: 12px; margin-left: 5px; }
+  .traypanel-title .full-name { display: none; }
+  .traypanel-title:has(.paired-name) .dot { display: none; }
+  .hud-right .traypanel-close { order: 3; width: 36px; height: 100%; }
+  .traypanel-close::after { inset: 0; }
+  .hud-right .traypanel-options { display: flex; flex: 1; min-width: 0; gap: 5px; }
+  .hud-right .traypanel-options .opt {
+    min-height: 40px;
+    max-width: none;
+    padding: 2px;
+    line-height: 1.15;
+    justify-content: center;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .traypanel-note { line-height: 1.1; font-size: 10px; }
+}
+
+.replay .modal-body { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.replay-line, .replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.replay-line { font-size: 13px; font-variant-numeric: tabular-nums; }
+.replay-line span { color: var(--site-muted); }
+.replay-board { display: grid; justify-items: center; padding: 10px 4px; }
+.replay-board .board { --board-budget: min(352px, calc(100dvh - 144px)); --cell-max: 72px; }
+.replay input { width: 100%; height: 36px; accent-color: var(--site-accent); cursor: pointer; }
+.replay-controls .btn { padding-inline: 8px; min-height: 40px; }
+.replay .replay-retry { min-height: 40px; justify-content: center; color: var(--site-accent); }
+.replay:has(.replay-retry) .replay-board .board { --board-budget: min(398px, calc(100dvh - 144px)); }
+@media (max-height: 680px) {
+  .modal.replay { --modal-pad: 12px; max-height: calc(100dvh - 32px); }
+  .modal.replay .modal-head { padding-block: 6px; }
+  .modal.replay .modal-body { padding-block: 4px 10px; gap: 6px; }
+  .replay-board { padding: 6px; }
+}
+@media (max-height: 510px) and (min-width: 510px) {
+  .modal.replay { width: min(94vw, 660px); }
+  .modal.replay .modal-body {
+    grid-template-columns: minmax(0, 1fr) minmax(244px, 1.12fr);
+    grid-auto-flow: column;
+    grid-template-rows: auto auto auto auto;
+    gap: 6px 14px;
+    align-items: center;
+  }
+  .modal.replay:has(.replay-retry) .modal-body { grid-template-rows: repeat(5, auto); }
+  .replay-board { grid-area: 1 / 1 / -1 / 2; }
+  .modal.replay .replay-board .board { --board-budget: 140px; }
+  .replay-line { font-size: 12px; }
+}
+.best-delta { color: var(--dl-exit); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chapter-clear .win-emblem { filter: drop-shadow(0 0 12px var(--dl-exit)); }
+.chapter-clear .win-medal { animation: emblem-in calc(480ms * var(--site-motion)) ease; }
+.win-links { display: flex; justify-content: center; gap: 14px; margin-top: 6px; }
+.win .win-dismiss { margin-top: 0; min-height: 40px; padding: 0 6px; }
+.win .win-dismiss:hover, .win .win-dismiss:focus-visible { color: var(--site-accent); }
+.win-links .win-dismiss:first-child:not(:only-child) { color: var(--site-accent); }
+
+/* Focus the playfield. The mode switch and tray share one slot so the D-pad stays put. */
+
+.cockpit .panel-zone:empty, .deck:has(.traypanel) .modeswitch { display: none; }
+.dpad-btn.is-lent { line-height: 1; gap: 2px; }
+.dpad-btn.is-lent .dpad-arrow { font-size: 16px; }
+.dpad-owner { font: 700 10px/1 var(--font-mono); color: var(--dl-h); }
+.dpad-owner.tool-V { color: var(--dl-v); }
+.board-column::before { inset-inline: 0; }
+.hint-zone .hintbar {
+  width: fit-content;
+  max-width: min(100%, 590px);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.hint-undo {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pane);
+  color: var(--site-accent);
+  font-weight: 600;
+  line-height: 1;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.hint-zone .hintbar.is-hint {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--site-fg);
+}

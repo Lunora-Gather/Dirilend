@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="DIRILEND · 借向而行 — 极简回合制空间策略解谜。把方向键借给托盘，规划换乘与回收，抵达出口并收回全部方向。方向有限，可能无限。"
+    />
+    <meta name="theme-color" content="#060F20" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="DIRILEND · 借向而行" />
+    <meta property="og:title" content="DIRILEND · 借向而行 — 方向有限，可能无限" />
+    <meta
+      property="og:description"
+      content="把四枚方向键借给托盘，在回合制空间解谜中规划换乘与回收。36 道战役关卡、每日挑战与三种难度档位。"
+    />
+    <meta property="og:url" content="https://lunora-gather.github.io/dirilend/" />
+    <meta property="og:image" content="https://lunora-gather.github.io/dirilend/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DIRILEND · 借向而行" />
+    <meta name="twitter:description" content="方向有限，可能无限。极简回合制空间策略解谜。" />
+    <meta name="twitter:image" content="https://lunora-gather.github.io/dirilend/preview.jpg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/dirilend-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>DIRILEND · 借向而行</title>
+    <script>
+      // apply the saved theme before first paint to avoid a dark flash
+      try {
+        var s = JSON.parse(localStorage.getItem("dirilend.save") || "null");
+        if (s && s.theme === "light") document.documentElement.dataset.theme = "light";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

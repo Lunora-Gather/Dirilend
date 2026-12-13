@@ -1,0 +1,137 @@
+/* Shared tokens and a small reset for the game's native controls. */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  font-feature-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  border-radius: 0;
+}
+
+button, a { transition-duration: calc(150ms * var(--site-motion)); }
+button { appearance: button; }
+a { color: inherit; text-decoration: inherit; }
+h1, h2, h3, h4 { font: inherit; }
+b, strong { font-weight: bolder; }
+ul, ol { list-style: none; }
+kbd, code { font-family: var(--font-mono); font-size: 1em; }
+svg, img, video { display: block; vertical-align: middle; }
+img, video { max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:root {
+  color-scheme: dark;
+  --site-bg: #060f20;
+  --site-fg: #eff7ff;
+  --site-accent: #79ecff;
+  --site-on-accent: #0b1017;
+  --site-surface: #121d2a;
+  --site-muted: #afc3da;
+  --site-border: #293b50;
+  --site-font: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --site-radius: 10px;
+  --site-space: 1;
+  --site-type: 1;
+  --site-motion: 1;
+
+  /* game palette */
+  --dl-floor: #344454;
+  --dl-void: #151f2b;
+  --dl-h: var(--site-accent);
+  --dl-v: #f5c77a;
+  --dl-exit: #86efac;
+  --dl-player: #f4f7fb;
+  --dl-warn: #f87171;
+  --dl-danger: #f87171;
+  --dl-silver: #c9d6e3;
+  --dl-bronze: #d08a5a;
+  --dl-gold: #d9a441;
+  --dl-wall: #26364a;
+
+  /* surface stratification: deep → raised → lit edge */
+  --s0: #0b1017;
+  --s1: #101a26;
+  --s2: #162334;
+  --s3: #1c2c40;
+  --line-0: #1d2b3c;
+  --line-1: #293b50;
+  --line-2: #3b526d;
+
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --site-bg: #dcebf7;
+  --site-fg: #10263f;
+  --site-accent: #006781;
+  --site-on-accent: #ffffff;
+  --site-surface: #f7fafd;
+  --site-muted: #415973;
+  --site-border: #aab9c9;
+
+  --dl-floor: #c3cedb;
+  --dl-void: #a7b4c4;
+  --dl-wall: #64748b;
+  --dl-v: #b45309;
+  --dl-exit: #15803d;
+  --dl-player: #1c2b3a;
+  --dl-warn: #dc2626;
+  --dl-danger: #dc2626;
+  --dl-silver: #7d8fa3;
+  --dl-bronze: #a05f32;
+  --dl-gold: #a16207;
+
+  --s0: #ccd6e2;
+  --s1: #e2e9f1;
+  --s2: #f4f8fc;
+  --s3: #ffffff;
+  --line-0: #bcc8d6;
+  --line-1: #a7b6c7;
+  --line-2: #8496ab;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--site-bg);
+  color: var(--site-fg);
+  font-family: var(--site-font);
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}

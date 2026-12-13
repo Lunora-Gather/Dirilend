@@ -1,0 +1,48 @@
+/* ---------------- interaction & small-screen refinement ---------------- */
+
+/* Controls should respond on the first touch, without a double-tap delay or a
+   persistent mobile Safari grey flash. */
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.traypanel-title {
+  font-weight: 600;
+}
+
+.traypanel-close,
+.opt-close {
+  position: relative;
+  justify-content: center;
+}
+
+/* Keep the visual card dimensions stable while expanding the close target. */
+.traypanel-close::after,
+.opt-close::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.hintbar-close {
+  min-width: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  margin: -4px -6px -4px 0;
+  border-radius: 6px;
+}
+
+.hintbar-close:hover {
+  color: var(--site-fg);
+  background: color-mix(in srgb, var(--site-fg) 7%, transparent);
+}
+
+.modal {
+  overscroll-behavior: contain;
+}
+
+.win-actions {
+  flex-wrap: wrap;
+}

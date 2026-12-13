@@ -1,0 +1,67 @@
+/* blueprint field behind the board column */
+.board-column {
+  position: relative;
+}
+
+.board-column::before {
+  content: "";
+  position: absolute;
+  background:
+    linear-gradient(#22324726 1px, transparent 1px),
+    linear-gradient(90deg, #22324726 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(62% 62% at 50% 50%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(62% 62% at 50% 50%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.board-zone {
+  z-index: 1;
+}
+
+/* lent direction: show the owner and allow locating it */
+.dpad-btn.is-lent {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line-1);
+  color: color-mix(in srgb, var(--site-fg) 68%, transparent);
+  box-shadow: none;
+}
+
+.dpad-btn.is-lent:hover:not(:disabled) {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--site-fg) 4%, transparent);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--site-fg) 60%, transparent);
+}
+
+/* campaign medal chips + locked-card hatch */
+.campaign-medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-0);
+  background: #0d141d;
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-medal small {
+  font-size: calc(10px * var(--site-type));
+  color: var(--site-muted);
+  letter-spacing: 0.08em;
+}
+
+.levelcard.is-locked {
+  background:
+    repeating-linear-gradient(-45deg, #ffffff04 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #121a26, #0f1622);
+}
+
+.levelcard.is-locked .levelcard-index {
+  opacity: 0.55;
+}
+
+.levelcard-meta svg {
+  opacity: 0.7;
+}

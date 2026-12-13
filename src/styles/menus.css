@@ -1,0 +1,219 @@
+/* Group levels by chapter, with one lock per unavailable level. */
+.modal.levels { width: min(92vw, 840px); }
+.levels .levellist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.levels .levellist li { min-width: 0; }
+.levels .levelcard { gap: 10px; min-height: 56px; height: 100%; padding: 8px 12px; }
+.levels .levelcard-index { font-size: 16px; }
+.levels .levelcard-map { max-width: 48px; max-height: 36px; }
+.levels .levelcard.is-locked { opacity: .65; }
+.levels .levelcard-name { font-size: 13px; gap: 5px; overflow-wrap: anywhere; }
+.levels .levelcard-name svg { flex: none; }
+.levels .campaign-medals { flex-wrap: wrap; gap: 6px; }
+.levels .campaign-medal { padding: 3px 6px; }
+.levels .chapter { margin-block: 18px; }
+.levels .levelcard-meta { font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .levels .levellist { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .levels .levelcard { min-height: 46px; }
+  .levels .chapter-head { align-items: baseline; }
+  .levels .chapter-count { margin-left: auto; }
+}
+@media (max-width: 420px) {
+  .levels .levelcard-map { display: none; }
+  .levels .levelcard { padding: 7px 8px; gap: 8px; }
+}
+
+/* The daily preview changes with the gear. Keep the action in view. */
+.daily-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daily-date { flex: none; }
+.daily-modal .daily-design { gap: 12px; padding: 16px 8px; }
+.daily-modal .daily-map { max-height: min(26dvh, 195px); }
+.daily-modal .daily-meta { font: 600 13px/1.4 var(--site-font); font-variant-numeric: tabular-nums; }
+.daily-modal .daily-gear { min-width: 0; padding: 9px 2px; }
+.daily-modal .gear-name { letter-spacing: normal; }
+.daily-modal .gear-slack { font-size: 12px; }
+.daily-modal .btn-primary { min-height: 44px; width: 100%; justify-content: center; }
+@media (max-height: 710px) {
+  .modal.daily-modal { --modal-pad: 12px; max-height: calc(100dvh - 32px); }
+  .daily-modal .daily { gap: 8px; }
+  .daily-modal .daily-map { max-height: 21dvh; }
+  .daily-modal .daily-design { padding-block: 8px; gap: 8px; }
+}
+@media (max-height: 525px) and (min-width: 520px) {
+  .modal.daily-modal { width: min(94vw, 640px); }
+  .daily-modal .daily {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-areas: "map title" "map gears" "map start";
+    gap: 8px 16px;
+  }
+  .daily-modal .daily-title { grid-area: title; }
+  .daily-modal .daily-gears { grid-area: gears; }
+  .daily-modal .daily-design { grid-area: map; justify-content: center; }
+  .daily-modal .daily-map { max-height: 33dvh; }
+  .daily-modal .daily-gear { padding-block: 4px; }
+  .daily-modal .daily-meta { font-size: 11px; }
+  .daily-modal .modal-head { padding-block: 6px; }
+  .daily-modal .modal-body { padding-block: 4px 10px; }
+  .daily-modal .btn-primary { grid-area: start; min-height: 40px; }
+}
+
+.settings .setting-row { min-height: 54px; }
+.settings .setting-title { font-weight: 500; }
+.settings .setting-link { color: var(--site-accent); }
+.modal-rules .rule-card p { line-height: 1.55; text-wrap: pretty; }
+.rules .rule-card:not(.rule-card-wide) {
+  display: grid;
+  grid-template-columns: minmax(105px, 32%) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 14px;
+  row-gap: 4px;
+}
+.rules .rule-card:has(> p + p) { grid-template-rows: repeat(3,auto); }
+.rule-card:not(.rule-card-wide) .rule-diagram { grid-area: 1 / 1 / -1 / 2; align-self: center; width: 100%; }
+.rule-card:not(.rule-card-wide) > p { grid-column: 2; }
+.rule-card:not(.rule-card-wide) .rule-diagram svg { width: 94%; }
+@media (max-width: 540px) {
+  .modal.modal-rules { --modal-pad: 12px; }
+  .rules .rule-card:not(.rule-card-wide) { grid-template-columns: 32% 1fr; padding: 10px; gap: 5px 10px; }
+  .rules .rule-card p { font-size: 12px; }
+  .rule-mode-grid .rule-mode { display: flex; align-items: baseline; gap: 10px; padding: 6px 9px; }
+  .rule-mode-grid .rule-mode > span { flex: none; min-width: 3em; margin: 0; }
+  .rule-win-layout { gap: 10px; }
+  .rule-win-layout .rule-diagram { min-height: 0; height: 64px; }
+  .rule-win-layout .rule-diagram svg { height: 58px; }
+  .modal-rules .rule-diagram { min-height: 48px; }
+  .modal-rules .rule-card:not(.rule-card-wide) svg { height: 42px; }
+  .modal-rules .modal-head h2 { font-size: 17px; }
+  .modal-rules .modal-body { padding-top: 2px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal:has(.settings, .win) { --modal-pad: 12px; max-height: calc(100dvh - 32px); }
+  .modal:has(.settings, .win) .modal-head { padding-block: 6px; }
+  .modal:has(.settings, .win) .modal-body { padding-block: 4px 8px; }
+  .settings .setting-row { min-height: 42px; padding-block: 5px; }
+  .win .win-emblem { display: none; }
+  .win .win-level { margin: 0; }
+  .win .win-actions, .win .win-stats { margin-top: 8px; }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  .win .win-stats { margin-block: 4px; }
+  .win .win-medal { margin-top: 2px; padding-block: 3px; }
+  .win .win-links { margin-top: 0; }
+  .win .win-badges { margin-block: 2px; }
+  .win .win-num { font-size: 23px; }
+}
+
+/* Keep the chapter index in reach while the map scrolls independently. */
+.levels .modal-body { position: relative; padding-top: 12px; }
+.levels .modal-head { border-bottom: 1px solid var(--line-1); gap: 12px; }
+.levels .modal-head h2 { flex: none; }
+@media (min-width: 696px) {
+  .levels .modal-head {
+    display: grid;
+    grid-template-columns: minmax(max-content,1fr) minmax(0, min(64%,470px)) minmax(0,1fr);
+  }
+  .levels .opt-close { justify-self: end; }
+}
+.chapter-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  flex: 0 1 470px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  padding: 3px;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 4px var(--shade);
+}
+.chapter-nav button {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--site-muted);
+  cursor: pointer;
+  min-height: 36px;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition: color 150ms, background-color 150ms;
+}
+.chapter-nav button:hover { color: var(--site-fg); background: var(--reflection); }
+.chapter-nav button[aria-current] {
+  color: var(--site-accent);
+  background: var(--lens);
+  box-shadow: var(--button-depth);
+}
+.app .chapter-nav button:focus-visible { outline-offset: -3px; }
+.jump-number { display: none; }
+.levels .levelcard { border-radius: 14px; }
+.levels .levelcard:focus-visible { outline-offset: 0; }
+.levels .levelcard:not(.is-current,.is-locked) {
+  background: var(--shine), var(--cap);
+  box-shadow: var(--rim-light);
+}
+.levels .levelcard-map { flex-basis: 48px; height: 36px; }
+.levels .levelcard-name { line-height: 1.3; }
+.levels .chapter:last-child { margin-bottom: 0; }
+.levels .chapter-head { padding-bottom: 0; border: 0; margin-bottom: 10px; }
+.levels .campaign-bar { height: 5px; border: 0; background: var(--well); }
+.levels .campaign-medal { background: var(--well); border-color: var(--line-1); }
+@media (max-width: 695px) {
+  .levels .modal-head { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding-block: 12px; }
+  .chapter-nav { grid-area: 2 / 1 / 3 / -1; }
+  .chapter-nav button { min-height: 40px; font-size: 12px; }
+  .levels .campaign-head { gap: 8px; }
+  .levels .campaign-head:has(.campaign-done) .campaign-medals { flex-basis: 100%; }
+  .levels .campaign-done { margin-left: auto; }
+}
+@media (max-width: 495px) {
+  .levels .modal-body, .levels .modal-head { padding-inline: 14px; }
+  .levels .campaign-medals { gap: 4px; }
+  .levels .campaign-medal { gap: 3px; padding-inline: 5px; }
+  .levels .campaign-medal small { position: absolute; clip-path: inset(50%); }
+  :lang(en) .chapter-nav .jump-number { display: inline; }
+  :lang(en) .chapter-nav .jump-name { display: none; }
+}
+@media (min-width: 370px) and (max-width: 420px) {
+  .levels .levelcard-map { display: block; flex-basis: 40px; max-width: 40px; max-height: 30px; }
+  :lang(en) .levels .levelcard-map { display: none; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .levels .modal-head { display: grid; grid-template-columns: 1fr minmax(200px, 58%) 1fr; gap: 8px; padding-block: 6px; }
+  .levels .opt-close { justify-self: end; }
+  .chapter-nav { grid-area: 1 / 2; }
+  .chapter-nav button { font-size: 12px; min-height: 34px; }
+  :lang(en) .chapter-nav .jump-number { display: inline; }
+  :lang(en) .chapter-nav .jump-name { display: none; }
+}
+
+/* Result actions span the same columns on a win, loss or restart. */
+.win .win-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.win-actions .btn { justify-content: center; min-height: 44px; padding: 6px; line-height: 1.3; border-radius: 15px; }
+.win-actions .btn:not(.btn-primary), .replay-controls .btn:not(.btn-primary) {
+  background: var(--shine), var(--cap);
+  border-color: var(--rim);
+  box-shadow: var(--button-depth);
+}
+.win-stat + .win-stat { border-left: 1px solid var(--line-1); }
+.win .win-num { font-family: var(--site-font); font-weight: 660; line-height: 1.25; }
+.win .win-label { font-size: 12px; }
+.win .win-level { font-size: 18px; }
+.win .win-medal { margin-top: 0; font-size: 12px; }
+.win .win-dismiss { font-size: 13px; text-decoration: none; }
+.win .win-links { gap: 18px; }
+@media (max-height: 500px) {
+  .win-actions .btn { min-height: 38px; }
+  .win .win-level { font-size: 15px; }
+  .win .win-links .win-dismiss { min-height: 34px; }
+}
+.settings .setting-row:last-child { border-bottom: none; }
+.settings .setting-link { padding-bottom: 4px; }
+.modal:has(.settings) .modal-body { padding-top: 0; }
+.daily-modal .daily-design {
+  background: radial-gradient(ellipse at 50% 25%, var(--cap), transparent 80%), var(--well);
+  border-color: var(--line-1);
+  border-radius: 17px;
+}
+.daily-modal .daily-gear { border-radius: 14px; }
+.daily-modal .daily-gear:not([aria-pressed="true"]) { background: var(--cap); }
+.daily-modal .daily-gear[aria-pressed="true"] .gear-slack { color: var(--dl-v); }

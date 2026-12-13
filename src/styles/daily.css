@@ -1,0 +1,87 @@
+/* ---------------- daily gears: three pressure tiers ---------------- */
+.daily-gears {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(6px * var(--site-space));
+}
+
+.daily-gear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: calc(9px * var(--site-space)) calc(6px * var(--site-space));
+  background: linear-gradient(180deg, #182433, #121b27);
+  border: 1px solid var(--line-1);
+  border-radius: var(--site-radius);
+  color: var(--site-fg);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #ffffff0d, 0 1px 0 #0a0f1666;
+  transition:
+    border-color calc(150ms * var(--site-motion)),
+    box-shadow calc(150ms * var(--site-motion));
+}
+
+.daily-gear:hover:not(:disabled) {
+  border-color: var(--line-2);
+}
+
+.daily-gear:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.daily-gear[aria-pressed="true"]:disabled {
+  opacity: 1;
+}
+
+.gear-name {
+  font-size: calc(13px * var(--site-type));
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.gear-slack {
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--site-type));
+  color: var(--site-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* daily design preview: same board, trays differ per gear */
+.daily-design {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-0);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--s1) 70%, transparent);
+}
+
+.daily-map {
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 1px 5px #00000040);
+}
+
+/* re-mount per gear so switching designs reads as a deliberate swap */
+.daily-map-swap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  animation: map-swap calc(260ms * var(--site-motion)) ease;
+}
+
+@keyframes map-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

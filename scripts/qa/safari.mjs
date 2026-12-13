@@ -1,0 +1,74 @@
+// Exercise the production build on an isolated GitHub-hosted Mac.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import { preview } from "vite";
+
+if (process.env.GITHUB_ACTIONS !== "true" || process.platform !== "darwin") {
+  throw new Error("Native Safari smoke runs on the macOS Actions runner only.");
+}
+
+const site = await preview({ base: "/dirilend/", preview: { host: "127.0.0.1", port: 0 } });
+const driver = spawn("/usr/bin/safaridriver", ["-p", "4444"], { stdio: "inherit" });
+let session = "";
+
+async function request(path, body, method = body ? "POST" : "GET") {
+  const response = await fetch("http://127.0.0.1:4444" + session + path, {
+    method,
+    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(45000),
+  });
+  const { value } = await response.json();
+  if (!response.ok) throw new Error(path + ": " + JSON.stringify(value));
+  return value;
+}
+
+async function waitFor(test, message) {
+  for (let i = 0; i < 60; i++) {
+    if (await test()) return;
+    await sleep(200);
+  }
+  throw new Error(message);
+}
+
+const evaluate = (script, ...args) => request("/execute/sync", { script, args });
+async function click(selector) {
+  const el = await request("/element", { using: "css selector", value: selector });
+  const id = el["element-6066-11e4-a52e-4f735466cecf"];
+  await request("/element/" + id + "/click", {});
+}
+
+try {
+  await waitFor(() => request("/status").catch(() => false), "SafariDriver startup timed out");
+  const { sessionId, capabilities } = await request("/session", {
+    capabilities: { alwaysMatch: { browserName: "Safari" } },
+  });
+  session = "/session/" + sessionId;
+  console.log("Running", capabilities.browserName, capabilities.browserVersion);
+  await request("/timeouts", { implicit: 5000 });
+  await request("/url", { url: site.resolvedUrls.local[0] });
+  await waitFor(() => evaluate("return !!document.querySelector('.board')"), "No board");
+  assert.ok(await evaluate(`
+    const board = document.querySelector(".board").getBoundingClientRect();
+    const pad = document.querySelector(".dpad").getBoundingClientRect();
+    return board.width > 0 && board.top >= 0 && board.bottom <= innerHeight + 1
+      && pad.height > 0 && pad.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
+  `), "Board or pad outside viewport");
+
+  for (const selector of [".dpad-right", ".dpad-right", ".nearby", ".opt-lend:first-child",
+    ".dpad-wait", ".opt-recover", ".dpad-right"]) {
+    await click(selector);
+  }
+  await waitFor(() => evaluate("return !!document.querySelector('.win-actions')"), "No settlement");
+  assert.equal(await evaluate("return document.querySelector('.turnchip-num').textContent.trim()"), "6");
+  await click(".win-actions .btn-primary");
+  await waitFor(() => evaluate("return JSON.parse(localStorage.getItem('dirilend.save')).levelId === 'l05'"), "Next level not saved");
+  await request("/refresh", {});
+  await waitFor(() => evaluate("return document.querySelector('.level-name')?.textContent.includes('02')"), "Level 2 not restored");
+  console.log("Native Safari: layout, lending, riding, recovery, six-turn win and reload passed.");
+} finally {
+  if (session) await request("", undefined, "DELETE").catch(console.warn);
+  driver.kill();
+  await site.close();
+}

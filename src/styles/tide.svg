@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#a5ffff" stop-opacity=".46"/>
+      <stop offset=".34" stop-color="#75ceff" stop-opacity=".015"/>
+      <stop offset=".63" stop-color="#6874ff" stop-opacity=".02"/>
+      <stop offset="1" stop-color="#d9e7ff" stop-opacity=".37"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".05" y1=".5" x2=".26" y2=".83">
+      <stop stop-color="#38d8e8" stop-opacity=".32"/>
+      <stop offset=".32" stop-color="#248acc" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#174493" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".92" y1=".47" x2=".64" y2=".21">
+      <stop stop-color="#7c9fff" stop-opacity=".28"/>
+      <stop offset=".35" stop-color="#475dec" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#497ad6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#88f4fd" stop-opacity=".52"/>
+      <stop offset=".32" stop-color="#69ddff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#708cff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#b1c5ff" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <path d="M-20 357C222 787 497 693 799 521S1314 254 1460 -78V920H-20Z" fill="url(#sea)"/>
+  <path d="M-20 994C197 441 526 449 800 506S1218 565 1460 143V-30H-20Z" fill="url(#sky)"/>
+  <g fill="none" stroke="url(#rim)" stroke-width="1.2">
+    <path d="M-20 357C222 787 497 693 799 521S1314 254 1460 -78"/>
+    <path d="M-20 994C197 441 526 449 800 506S1218 565 1460 143"/>
+  </g>
+  <g fill="none" stroke="url(#fade)" stroke-width=".85">
+    <path d="M-20 336C215 770 502 690 798 523S1299 277 1460 -43" opacity=".36"/>
+    <path d="M-20 306C210 769 514 693 798 523S1291 297 1460 8" opacity=".18"/>
+    <path d="M-20 415C245 819 530 616 810 530S1252 549 1460 181" opacity=".42"/>
+    <path d="M-20 517C269 874 509 563 795 519S1235 588 1460 227" opacity=".26"/>
+    <path d="M-20 837C219 350 680 611 873 525S1215 525 1460 123" opacity=".36"/>
+  </g>
+</svg>

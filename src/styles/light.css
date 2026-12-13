@@ -1,0 +1,224 @@
+/* Light theme */
+
+[data-theme="light"] .brand-mark {
+  filter: drop-shadow(0 0 4px #0e749026);
+}
+
+/* raised white panels: the shared "machined plate" material */
+[data-theme="light"] .btn,
+[data-theme="light"] .traypanel,
+[data-theme="light"] .levelcard,
+[data-theme="light"] .daily-gear {
+  background: linear-gradient(180deg, #ffffff, #e7edf4);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px #33465e1a;
+}
+
+[data-theme="light"] .btn:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px #33465e24;
+}
+
+[data-theme="light"] .btn:active:not(:disabled) {
+  box-shadow: inset 0 1px 2px #33465e1f;
+}
+
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(180deg, #0891b2, #0e7490);
+  border-color: #0e7490;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 1px 2px #0e749040;
+}
+
+[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 #ffffff40, 0 2px 8px #0e74904d;
+}
+
+/* cells: bright floor plates, recessed void pits, solid raised walls, green goal */
+[data-theme="light"] .cell-floor {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 1px 0 0 #ffffffcc,
+    inset 0 -2px 4px #8496ab3d,
+    inset 0 0 0 1px #93a4b8b3;
+}
+
+/* in daylight the well is a dark slate recess, not a pure-black square:
+   a steel rim, a top cast shadow and a lit far lip carry the depth cue */
+[data-theme="light"] .cell-void {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px #a7b6c780;
+}
+
+[data-theme="light"] .cell-void::before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-radius: calc(var(--site-radius) * 0.7);
+}
+
+[data-theme="light"] .cell-void::after {
+  display: none;
+}
+
+[data-theme="light"] .cell-wall {
+  background: linear-gradient(180deg, #8496ab 0%, #64788e 60%, #5d6f82 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffff59,
+    inset 0 -3px 0 #00000040,
+    inset 0 0 0 1px #42566b;
+}
+
+[data-theme="light"] .cell-exit {
+  box-shadow: inset 0 0 0 1px #15803d88, inset 0 0 12px #16a34a1a, inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .exit-glyph {
+  color: #15803d;
+  filter: drop-shadow(0 0 3px #16a34a40);
+}
+
+/* trays: tinted glass capsules on the white slab */
+[data-theme="light"] .tray-h {
+  background: linear-gradient(180deg, #f2fbfe 0%, #d9f0f8 55%, #bfe6f1 100%);
+  box-shadow:
+    0 1px 3px #33465e2e,
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 3px #0891b21f;
+}
+
+[data-theme="light"] .tray-v {
+  background: linear-gradient(180deg, #fffaf1 0%, #fbeccd 55%, #f6dcaa 100%);
+  box-shadow:
+    0 1px 3px #33465e2e,
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 3px #b453091f;
+}
+
+[data-theme="light"] .tray-key {
+  background: radial-gradient(circle at 38% 30%, #ffffff, #d7e0eb 74%);
+  box-shadow: 0 1px 2px #33465e33, inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .tray-slot.is-selected .tray-body {
+  outline-color: #17222e99;
+}
+
+/* player: an ink orb instead of a white one */
+[data-theme="light"] .player-halo {
+  border-color: #1c2b3a40;
+}
+
+[data-theme="light"] .player-core {
+  background: radial-gradient(circle at 35% 30%, #46586c, #17222e 72%);
+  box-shadow: 0 1px 4px #1c2b3a4d;
+}
+
+[data-theme="light"] .player-ripple {
+  border-color: #1c2b3a80;
+}
+
+[data-theme="light"] .player-slot.is-riding .player-core {
+  box-shadow: 0 1px 3px #1c2b3a59;
+}
+
+/* tray panel options */
+[data-theme="light"] .opt-lend.key-h {
+  border-color: #0e749066;
+}
+
+[data-theme="light"] .opt-lend.key-v {
+  border-color: #b4530966;
+}
+
+[data-theme="light"] .opt-recover {
+  border-color: #15803d55;
+}
+
+/* hint bar flashes */
+[data-theme="light"] .hintbar.flash-warn {
+  color: #b91c1c;
+  background: #dc262612;
+  border-color: #dc262633;
+}
+
+[data-theme="light"] .hintbar.flash-info {
+  background: #0e749010;
+  border-color: #0e749033;
+}
+
+/* win stamps */
+[data-theme="light"] .win-emblem {
+  filter: drop-shadow(0 0 6px #15803d33);
+}
+
+[data-theme="light"] .win-num.is-record {
+  text-shadow: 0 0 10px #15803d26;
+}
+
+[data-theme="light"] .win-medal.stamp-silver {
+  background: #7d8fa314;
+}
+
+[data-theme="light"] .win-medal.stamp-bronze {
+  background: #a05f3214;
+}
+
+/* level select */
+[data-theme="light"] .levelcard {
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .levelcard:hover {
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px #33465e24;
+}
+
+[data-theme="light"] .levelcard.is-current {
+  border-color: #0e749088;
+  box-shadow: inset 3px 0 0 var(--site-accent), inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .levelcard.is-locked {
+  background:
+    repeating-linear-gradient(-45deg, #17222e06 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #e2e9f1, #d7e0eb);
+}
+
+[data-theme="light"] .levelcard.is-locked:hover {
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .levelcard.ch-4 .levelcard-index {
+  color: color-mix(in srgb, #64748b 75%, var(--site-muted));
+}
+
+[data-theme="light"] .levelcard.ch-5 .levelcard-index {
+  color: color-mix(in srgb, var(--dl-bronze) 85%, var(--site-muted));
+}
+
+[data-theme="light"] .campaign-bar {
+  background: #ccd6e2;
+}
+
+[data-theme="light"] .campaign-medal {
+  background: #e2e9f1;
+}
+
+/* daily gears */
+[data-theme="light"] .daily-gear {
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px #33465e24;
+}
+
+[data-theme="light"] .daily-map {
+  filter: drop-shadow(0 1px 4px #33465e26);
+}
+
+/* mini-map thumbnails (daily preview + level cards): four readable terrain values */
+.mini-cell-floor { fill: #3a4b5f; }
+.mini-cell-void { fill: #070c12; }
+.mini-cell-wall { fill: #5d6f82; }
+.mini-cell-exit { fill: #123322; }
+
+[data-theme="light"] .mini-cell-floor { fill: #c9d5e2; }
+[data-theme="light"] .mini-cell-void { fill: #33465b; }
+[data-theme="light"] .mini-cell-wall { fill: #64788e; }
+[data-theme="light"] .mini-cell-exit { fill: #bfe6cb; }
