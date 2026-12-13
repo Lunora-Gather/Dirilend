@@ -1,6 +1,6 @@
 # 玩法与关卡
 
-[开始游戏](https://lunora-gather.github.io/dirilend/) · [返回首页](../README.md)
+[开始游戏](https://lunora-gather.github.io/Dirilend/) · [返回首页](../README.md)
 
 ## 核心规则
 

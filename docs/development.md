@@ -89,10 +89,10 @@ v4 新增可选字段 `dailyActive`，区分正在玩的棋盘与已暂停的每
 
 [发布工作流](../.github/workflows/pages.yml) 在远程 macOS 上安装锁定依赖，执行测试、关卡审计和生产构建，再用原生 Safari 完成首关、进入第二关并刷新检查存档。拉取请求仅验证，主分支验证通过后发布同一份 `dist/`。Pages 的构建来源选择 GitHub Actions。
 
-构建使用相对路径。后台 WebKit 默认在 `/dirilend/` 下验证生产包。线上回归可执行以下命令。
+构建使用相对路径。后台 WebKit 默认在 `/Dirilend/` 下验证生产包。线上回归可执行以下命令。
 
 ```sh
-npm run qa -- https://lunora-gather.github.io/dirilend/
+npm run qa -- https://lunora-gather.github.io/Dirilend/
 ```
 
 站点只需要静态文件服务。如果迁移到其他域名或子目录，记得同步更新入口页分享元数据、README 和文档链接。浏览器按来源隔离存档，旧域名上的进度不会自动迁移。

@@ -1,15 +1,15 @@
 <div align="center">
-  <a href="https://lunora-gather.github.io/dirilend/"><img src="public/apple-touch-icon.png" width="72" alt="DIRILEND"></a>
+  <a href="https://lunora-gather.github.io/Dirilend/"><img src="public/apple-touch-icon.png" width="72" alt="DIRILEND"></a>
   <h1>DIRILEND · 借向而行</h1>
   <p><strong>把「向右」借出去，你还能怎么往右走？</strong></p>
   <p><em>Lend a direction. Ride across the gap. Take it back.</em></p>
   <p>
-    <a href="https://lunora-gather.github.io/dirilend/"><strong>立即试玩 ↗</strong></a>
-    &nbsp; · &nbsp; <a href="https://lunora-gather.github.io/dirilend/demo/dirilend-demo.mp4">19 秒演示</a>
+    <a href="https://lunora-gather.github.io/Dirilend/"><strong>立即试玩 ↗</strong></a>
+    &nbsp; · &nbsp; <a href="https://lunora-gather.github.io/Dirilend/demo/dirilend-demo.mp4">19 秒演示</a>
     &nbsp; · &nbsp; <a href="docs/guide.md">玩法与关卡</a>
     &nbsp; · &nbsp; <a href="docs/development.md">开发指南</a>
   </p>
-  <a href="https://lunora-gather.github.io/dirilend/"><img src="docs/start.jpg" width="100%" alt="第一关初次借力。白球与绿色出口之间隔着一道缺口，蓝色托盘停在缺口左侧。"></a>
+  <a href="https://lunora-gather.github.io/Dirilend/"><img src="docs/start.jpg" width="100%" alt="第一关初次借力。白球与绿色出口之间隔着一道缺口，蓝色托盘停在缺口左侧。"></a>
   <p><sub>01　初次借力　 ·　 6 回合可解</sub></p>
 </div>
 
@@ -69,12 +69,12 @@
 使用 Node.js 22.13 以上的 22.x 版本或 Node.js 24 及以上版本。
 
 ```sh
-git clone https://github.com/Lunora-Gather/dirilend.git
-cd dirilend
+git clone https://github.com/Lunora-Gather/Dirilend.git
+cd Dirilend
 npm ci
 npm run dev
 ```
 
 [规则引擎](src/engine/engine.ts) 与 [最短路径求解器](src/engine/solver.ts) 共用同一套回合规则。React 负责呈现棋盘，Web Worker 在后台计算提示。运行 `npm run build` 即可生成静态站点。
 
-[开发与验证](docs/development.md) · [关卡数据](src/levels/levels.json) · [发布记录](https://github.com/Lunora-Gather/dirilend/actions/workflows/pages.yml)
+[开发与验证](docs/development.md) · [关卡数据](src/levels/levels.json) · [发布记录](https://github.com/Lunora-Gather/Dirilend/actions/workflows/pages.yml)

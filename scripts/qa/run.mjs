@@ -9,7 +9,7 @@ const target = args.find(a => !a.startsWith("--"));
 let server;
 let browser;
 try {
-  if (!target) server = await preview({ base: "/dirilend/", preview: { host: "127.0.0.1", port: 0 } });
+  if (!target) server = await preview({ base: "/Dirilend/", preview: { host: "127.0.0.1", port: 0 } });
   const url = target ?? server.resolvedUrls.local[0];
   browser = await webkit.launch({ headless: true });
   if (!args.includes("--game-only")) {

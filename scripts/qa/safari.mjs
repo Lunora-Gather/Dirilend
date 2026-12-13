@@ -8,7 +8,7 @@ if (process.env.GITHUB_ACTIONS !== "true" || process.platform !== "darwin") {
   throw new Error("Native Safari smoke runs on the macOS Actions runner only.");
 }
 
-const site = await preview({ base: "/dirilend/", preview: { host: "127.0.0.1", port: 0 } });
+const site = await preview({ base: "/Dirilend/", preview: { host: "127.0.0.1", port: 0 } });
 const driver = spawn("/usr/bin/safaridriver", ["-p", "4444"], { stdio: "inherit" });
 let session = "";
 
