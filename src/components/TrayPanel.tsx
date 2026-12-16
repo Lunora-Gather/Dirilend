@@ -9,6 +9,8 @@ import { useI18n } from "../lib/i18n";
 interface TrayPanelProps {
   state: GameState;
   tray: TrayState;
+  cycle?: () => void;
+  suggestion: TrayAction | null;
   linked?: [string, string];
   armed: TrayAction | null;
   isTouch: boolean;
@@ -28,6 +30,8 @@ function sameAction(a: TrayAction | null, b: TrayAction): boolean {
 export function TrayPanel({
   state,
   tray,
+  cycle,
+  suggestion,
   linked,
   armed,
   isTouch,
@@ -62,12 +66,20 @@ export function TrayPanel({
       {/* the dismiss lives in the header, not beside the lend options: at option
           height it read as a third action and made the card taller than the socket */}
       <div className="traypanel-head">
-        <span className="traypanel-title">
-          <span className={`dot dot-${tray.kind.toLowerCase()}`} aria-hidden />
-          <span className={paired ? "paired-name" : "full-name"}>{paired ? t("联动") : t(tray.kind === "H" ? "横向托盘" : "纵向托盘")}</span>
-          {tray.id}
-          {paired && <span className="link-count">{count}/2</span>}
-        </span>
+        {cycle ? (
+          <button type="button" className="traypanel-title cycle-tray" onClick={cycle}
+            data-suggested={(suggestion && suggestion.trayId !== tray.id) || undefined}
+            aria-label={tf("切换托盘，当前 {id}", { id: tray.id })}>
+            {tray.id} ⇄ {paired && <span className="link-count">{count}/2</span>}
+          </button>
+        ) : (
+          <span className="traypanel-title">
+            <span className={`dot dot-${tray.kind.toLowerCase()}`} aria-hidden />
+            <span className={paired ? "paired-name" : "full-name"}>{paired ? t("联动") : t(tray.kind === "H" ? "横向托盘" : "纵向托盘")}</span>
+            {tray.id}
+            {paired && <span className="link-count">{count}/2</span>}
+          </span>
+        )}
         <button type="button" className="btn traypanel-close" onClick={onClose} aria-label={t("关闭托盘操作")}>
           ✕
         </button>
@@ -85,6 +97,7 @@ export function TrayPanel({
             <button
               key={label}
               aria-keyshortcuts={kbd}
+              data-suggested={sameAction(suggestion, action) || undefined}
               data-direction={action.type === "lend" ? action.dir : undefined}
               type="button"
               className={`btn opt ${cls} ${isArmed ? "is-armed" : ""}`}

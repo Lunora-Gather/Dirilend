@@ -189,15 +189,10 @@
 }
 
 .hint-zone {
-  /* Transient feedback must never reflow the cockpit. Keep a stable slot even
-     while HintBar renders nothing, so warnings and requested hints
-     cannot recenter the board and controls. */
-  order: 5;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 34px;
 }
 
 .board-zone {

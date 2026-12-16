@@ -118,7 +118,11 @@ async function compactLayouts(page) {
 
 async function touch(page) {
   const tap = selector => page.locator(selector).tap();
-  await page.getByRole("button", { name: "切换到亮色模式" }).tap();
+  await page.getByRole("button", { name: "设置" }).tap();
+  await page.getByRole("switch", { name: "深色模式" }).tap();
+  await page.keyboard.press("Escape");
+  await page.locator(".modal-backdrop").waitFor({ state: "detached" });
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   await tap(".dpad-right");
   await tap(".dpad-right");
   const pad = page.locator(".dpad-right");
@@ -200,24 +204,36 @@ async function returningPlayer(page) {
     const hint = await bounds(".ask-hint");
     const board = await bounds(".board");
     const pad = await bounds(".dpad");
-    if (width > 360) assert.ok(await page.locator(".personal-best").isVisible());
+    assert.ok(await page.locator(".personal-best").isVisible());
     assert.ok(score.height < 20, "score must stay on one line");
-    const gap = hint.x - score.x - score.width;
-    assert.ok(gap >= 6 && gap <= 16, "empty space between score and Hint");
-    assert.ok(Math.abs(score.x + hint.x + hint.width - 2 * board.x - board.width) <= 2,
-      "score and Hint should be centered together");
+    const header = await bounds(".topbar");
+    assert.ok(Math.abs(score.x - board.x) <= 2 && Math.abs(hint.x + hint.width - board.x - board.width) <= 2,
+      "score and lamp should align with board edges");
+    assert.ok(hint.y >= header.y + header.height && hint.y + hint.height < board.y && hint.width >= 40);
+    assert.ok(header.height <= (width < 640 ? 58 : 64), "single navigation row");
     await page.keyboard.press("ArrowRight");
     const tray = await bounds(".nearby");
-    assert.ok(tray.x >= 0 && tray.x + tray.width < score.x);
+    const deck = await bounds(".deck");
+    assert.ok(tray.x >= deck.x && tray.y >= deck.y && tray.x + tray.width <= deck.x + deck.width);
+    await page.locator(".ask-hint").click();
+    await page.locator('.cockpit[data-cue="right"]').waitFor();
+    assert.equal(await page.locator(".hintbar").count(), 0, "no duplicate move copy");
+    assert.match(await page.locator(".hint-zone [role=status]").textContent(), /移动 →/);
+    await page.locator(".ask-hint").click();
+    assert.equal(await page.locator(".ask-hint").getAttribute("aria-pressed"), "false");
+    await page.keyboard.press("ArrowRight");
     await page.locator(".ask-hint").click();
     await page.locator(".hintbar.is-hint").waitFor();
     const bar = await bounds(".hintbar");
-    const header = await bounds(".topbar");
     assert.ok(bar.y >= header.y + header.height && bar.y + bar.height < board.y);
+    assert.ok(bar.x + bar.width < hint.x);
+    assert.deepEqual(await bounds(".board"), board);
+    await page.locator(".nearby").click();
+    await page.locator('.opt[data-direction="right"][data-suggested]').waitFor();
     assert.deepEqual(await bounds(".ask-hint"), hint);
+    await page.keyboard.press("Escape");
     assert.deepEqual(await bounds(".benchmark"), score);
     assert.deepEqual(await bounds(".dpad"), pad);
-    await page.keyboard.press("Escape");
     await page.keyboard.press("r");
     await page.locator(".hintbar").waitFor({ state: "hidden" });
   }
@@ -240,7 +256,14 @@ async function linkedTrays(page) {
     assert.ok(await button.evaluate(el => el.classList.contains("is-armed")));
     await button.tap();
   };
-  await tap('[data-tray-id="A"]');
+  const before = await page.locator(".dpad").boundingBox();
+  await tap(".deck .nearby");
+  await tap(".cycle-tray");
+  assert.ok(await page.locator('[data-tray-id="B"].is-selected').isVisible());
+  await tap(".cycle-tray");
+  assert.ok(await page.locator('[data-tray-id="A"].is-selected').isVisible());
+  assert.equal(await turn(page), 0);
+  assert.deepEqual(await page.locator(".dpad").boundingBox(), before);
   await lend("up");
   assert.equal(await turn(page), 1);
   assert.equal(await page.locator('[data-tray-id="B"][data-link="waiting"]').count(), 1);

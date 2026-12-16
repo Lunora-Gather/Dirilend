@@ -52,11 +52,20 @@ try {
   assert.ok(await evaluate(`
     const board = document.querySelector(".board").getBoundingClientRect();
     const pad = document.querySelector(".dpad").getBoundingClientRect();
-    return board.width > 0 && board.top >= 0 && board.bottom <= innerHeight + 1
+    const lamp = document.querySelector(".ask-hint").getBoundingClientRect();
+    return lamp.bottom < board.top && Math.abs(lamp.right - board.right) <= 2
+      && board.width > 0 && board.top >= 0 && board.bottom <= innerHeight + 1
       && pad.height > 0 && pad.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth;
   `), "Board or pad outside viewport");
 
-  for (const selector of [".dpad-right", ".dpad-right", ".nearby", ".opt-lend:first-child",
+  await click(".ask-hint");
+  await waitFor(() => evaluate(`return document.querySelector(".cockpit").dataset.cue === "right"`), "Missing direction cue");
+  assert.ok(await evaluate(`return !document.querySelector(".hintbar")`), "Duplicate movement hint");
+  await click(".dpad-right");
+  await click(".dpad-right");
+  await click(".ask-hint");
+  await waitFor(() => evaluate(`return !!document.querySelector(".hintbar.is-hint")`), "Missing lending cue");
+  for (const selector of [".deck .nearby", ".opt-lend[data-suggested]",
     ".dpad-wait", ".opt-recover", ".dpad-right"]) {
     await click(selector);
   }

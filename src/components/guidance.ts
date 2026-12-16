@@ -1,5 +1,5 @@
 import { DIR_ARROWS, type Action, type GameState } from "../engine/types";
-import type { Advice } from "../game/advice";
+import type { AdviceState } from "../hooks/useAdvice";
 import type { useI18n } from "../lib/i18n";
 
 type Translate = ReturnType<typeof useI18n>["tf"];
@@ -13,7 +13,7 @@ export function describeAction(action: Action, tf: Translate) {
   }
 }
 
-export function adviceText(advice: Advice | { kind: "loading" } | null, tf: Translate) {
+export function adviceText(advice: AdviceState | null, tf: Translate) {
   if (!advice) return null;
   switch (advice.kind) {
     case "loading": return tf("正在推演下一步…", {});

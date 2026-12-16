@@ -2,6 +2,8 @@ import { Modal } from "./Modal";
 import { LANGS, useI18n, type Lang } from "../lib/i18n";
 
 interface SettingsProps {
+  dark: boolean;
+  setDark: (v: boolean) => void;
   muted: boolean;
   setMuted: (v: boolean) => void;
   reduceMotion: boolean;
@@ -36,11 +38,17 @@ function Toggle({
   );
 }
 
-export function Settings({ muted, setMuted, reduceMotion, setReduceMotion, saveAvailable, language, setLanguage, onOpenDemo, onClose }: SettingsProps) {
+export function Settings({ dark, setDark, muted, setMuted, reduceMotion, setReduceMotion, saveAvailable, language, setLanguage, onOpenDemo, onClose }: SettingsProps) {
   const { t } = useI18n();
   return (
     <Modal title={t("设置")} onClose={onClose}>
       <div className="settings">
+        <div className="setting-row">
+          <span className="setting-copy">
+            <span className="setting-title">{t("深色模式")}</span>
+          </span>
+          <Toggle on={dark} label={t("深色模式")} onChange={setDark} />
+        </div>
         <div className="setting-row">
           <span className="setting-copy">
             <span className="setting-title">{t("操作音效")}</span>

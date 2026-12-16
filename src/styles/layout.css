@@ -45,34 +45,26 @@
   .topbar-right { gap: 1px; }
   .topbar .turnchip { gap: 3px; font-size: 11px; padding-inline: 6px; }
 }
-@media (max-width: 640px) and (orientation: portrait) {
-  .topbar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 4px 10px;
-    padding: max(9px, env(safe-area-inset-top)) 14px 5px;
-  }
-  .brand { gap: 5px; }
-  .brand-name { font-size: 11px; letter-spacing: .14em; }
-  .topbar .levelinfo { padding-left: 10px; }
-  .topbar .turnchip { min-height: 30px; padding: 3px 8px; gap: 4px; font-size: 11px; }
-  .topbar-right { grid-column: 1/-1; width: 100%; justify-content: space-between; gap: 0; }
-  .topbar-right .btn { font-size: 12px; gap: 4px; }
-  .topbar-right .btn-text { margin: 0; }
-  .topbar-right .btn::after { content: ""; position: absolute; inset: -2px 0; }
+/* Keep the game and the four navigation actions on a single line.
+   Sound and theme remain available in Settings. */
+@media (max-width: 640px) {
+  .topbar { gap: 8px; padding: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)); }
+  .topbar .brand-text, .topbar-right .preference, .topbar .btn-text, .nav-divider { display: none; }
+  .topbar .levelinfo { padding-left: 0; border: 0; }
+  .level-name { white-space: normal; text-wrap: balance; line-height: 1.15; }
+  .topbar .turnchip { gap: 3px; font-size: 11px; padding-inline: 7px; }
+  .topbar-right { flex: none; gap: 0; }
+  .topbar-right .btn { width: 42px; min-height: 44px; padding: 0; }
 }
-@media (max-width: 440px) and (orientation: portrait) {
-  :lang(en) .brand-text { display: none; }
+@media (max-width: 450px) {
+  .topbar .brand { display: none; }
+  .topbar .levelinfo { padding-left: 3px; }
 }
-@media (max-width: 370px), (max-width: 640px) and (orientation: landscape) {
-  .topbar { gap: 2px 6px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
-  .topbar .levelinfo { padding-left: 6px; }
-  .topbar .brand { gap: 0; }
-  .brand-text { display: none; }
+@media (max-width: 370px) {
+  .topbar { gap: 5px; }
   .level-name { font-size: 12px; }
-  .nav-divider { margin-inline: 2px; }
-  .topbar-right .btn { padding-inline: 3px; }
-  :lang(en) .daily-link .btn-text { display: none; }
+  .topbar-right .btn { width: 40px; }
+  .turnchip:has(.turnchip-cap) .turn-label, :lang(en) .turn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* Size the board and the layout from the same limits. cqh is the space
@@ -88,19 +80,18 @@
   --console: clamp(254px, 22vw, 320px);
   --separation: clamp(32px, 4.6vw, 76px);
   --cell-max: clamp(116px, 10vw, 158px);
-  --feedback: 42px;
-  --info: 40px;
-  --rail-gap: 20px;
-  --below: calc(var(--rail-gap) + var(--info) + var(--feedback));
-  --reserve: var(--below);
+  --info: 44px;
+  --rail-gap: 10px;
+  --above: calc(var(--rail-gap) + var(--info));
+  --reserve: var(--above);
   --board-span: min(var(--cols) * var(--cell-max), max(120px, 100cqh - var(--reserve)) * var(--ratio));
   --key-size: clamp(56px, 4.6vw, 70px);
   --key-gap: 8px;
   --pad-size: calc(3 * var(--key-size) + 2 * var(--key-gap));
-  --panel-height: 86px;
-  --inset-pad: 18px;
-  --pad-gap: 16px;
-  --deck-gap: 20px;
+  --panel-height: 96px;
+  --inset-pad: 14px;
+  --pad-gap: 10px;
+  --deck-gap: 14px;
   --deck-height: calc(var(--panel-height) + var(--pad-gap) + var(--pad-size) + var(--inset-pad) * 2 + 2px);
   display: grid;
   max-width: calc(max(310px, var(--board-span)) + var(--separation) + var(--console));
@@ -109,7 +100,7 @@
 }
 .playfield { position: relative; min-width: 0; }
 .board-column { gap: var(--rail-gap); }
-.playfield .hint-zone { height: var(--feedback); }
+
 .deck {
   display: grid;
   grid-template: "slot" var(--panel-height) "pad" auto / minmax(0, 1fr);
@@ -118,7 +109,10 @@
   align-items: center;
   min-width: 0;
 }
-.deck .modeswitch, .deck .panel-zone { grid-area: slot; min-height: 0; width: 100%; }
+.deck-tools, .deck .panel-zone { grid-area: slot; min-height: 0; width: 100%; }
+.deck-tools { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.deck-tools .nearby { min-height: 40px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.deck-tools .modeswitch { flex: 1; min-width: 0; }
 .deck .panel-zone { height: 100%; }
 .deck .modeswitch button { min-height: 36px; font-size: 13px; }
 @media (pointer: coarse) { .app .deck .modeswitch button { min-height: 44px; } }
@@ -146,8 +140,8 @@
 
 @media (orientation: landscape) and (min-height: 641px), (min-width: 981px) and (min-height: 561px) {
   .cockpit:not([data-shallow]) .deck {
-    /* The extra clearance below the deck aligns it with the board, not its footer. */
-    margin-bottom: clamp(0px, 100cqh - var(--deck-height) - var(--deck-gap) - 44px, var(--below));
+    /* Align the controls with the board below the score line. */
+    margin-top: clamp(0px, 100cqh - var(--deck-height) - var(--deck-gap) - 44px, var(--above));
   }
 }
 @media (max-height: 720px), (max-width: 980px) {
@@ -155,7 +149,7 @@
   .cockpit {
     --console: 242px;
     --separation: 28px;
-    --rail-gap: 14px;
+    --rail-gap: 8px;
     --key-size: 50px;
     --inset-pad: 12px;
     --pad-gap: 10px;
@@ -167,11 +161,12 @@
    equally sized wings. Slot swaps never change the width of either wing. */
 @media (min-width: 981px) and (min-height: 561px) {
   .cockpit[data-shallow] {
-    --key-size: clamp(46px, 6.9dvh, 64px);
-    --wing: clamp(176px, 16vw, 236px);
-    --deck-gap: clamp(16px, 2.6vw, 44px);
-    --inset-pad: 16px;
-    --separation: clamp(18px, 3dvh, 32px);
+    --key-size: clamp(46px, 6.3dvh, 56px);
+    --wing: clamp(168px, 14vw, 196px);
+    --deck-gap: clamp(16px, 2vw, 32px);
+    --inset-pad: 12px;
+    --separation: clamp(26px, 4.8dvh, 52px);
+    --reserve: calc(var(--above) + var(--separation) + var(--pad-size) + 2 * var(--inset-pad) + 2px);
     grid-template-columns: minmax(0, 1fr);
     max-width: 1020px;
   }
@@ -194,7 +189,7 @@
     --deck-gap: 18px;
     --inset-pad: 12px;
     --separation: 14px;
-    --reserve: calc(var(--below) + var(--separation) + var(--pad-size) + var(--inset-pad) * 2 + 2px);
+    --reserve: calc(var(--above) + var(--separation) + var(--pad-size) + var(--inset-pad) * 2 + 2px);
     --cell-max: 124px;
     grid-template-columns: minmax(0, 1fr);
     max-width: 780px;
@@ -217,51 +212,50 @@
        (max-height: 560px) and (orientation: landscape) {
   .stage { --edge: 16px; --block: 12px; }
   .cockpit {
-    --separation: 10px;
-    --key-size: clamp(44px, 13.4vw, 56px);
+    --separation: clamp(16px, 3dvh, 28px);
+    --key-size: clamp(44px, 12.8vw, 54px);
     --key-gap: 6px;
     --inset-pad: 12px;
     --panel-height: 52px;
     --deck-gap: clamp(12px, 4.4vw, 28px);
     --pad-gap: 12px;
-    --feedback: 44px;
-    --rail-gap: 14px;
+    --rail-gap: 8px;
     --cell-max: 106px;
   }
   .playfield .board { --board-pad: 5px; --board-gap: 3px; }
   .board-column .board-meta { font-size: 12px; gap: 8px; }
   .board-tool { padding-inline: 9px; }
   .personal-best { margin-inline-start: 7px; padding-inline-start: 7px; }
-  .deck .modeswitch { height: 100%; }
+  .deck-tools { height: 100%; flex-direction: row; gap: 8px; }
+  .deck-tools .nearby { font-size: 12px; gap: 4px; padding-inline: 10px; }
+  .deck-tools .modeswitch button { font-size: 12px; }
   .deck .controls { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .deck .control-side { grid-template-columns: 1fr; gap: 10px; }
   .deck .hud-right .traypanel { padding: 4px; gap: 4px; }
   .deck .hud-right .traypanel-options .opt { min-height: 40px; }
   .deck .hud-right .traypanel-title { margin-left: 4px; }
   .playfield .hint-zone .hintbar { font-size: 12px; padding: 2px 4px; gap: 4px; max-height: 100%; line-height: 1.25; }
-  .hintbar-close { margin: 0; }
 }
 @media (max-width: 640px) and (orientation: portrait) {
   .cockpit {
-    --reserve: calc(var(--below) + var(--deck-height) + var(--separation));
+    --reserve: calc(var(--above) + var(--deck-height) + var(--separation));
     grid-template-columns: minmax(0, 1fr);
     max-width: 510px;
   }
   .deck .control-side .btn { min-height: 46px; }
   .cockpit[data-shallow] {
     --separation: clamp(16px, 3.8dvh, 34px);
-    --rail-gap: var(--separation);
   }
 }
 @media (max-width: 640px) and (orientation: portrait) and (max-height: 760px), (max-width: 360px) {
   .stage { --block: 11px; --edge: 12px; }
   .topbar { padding-block: max(4px,env(safe-area-inset-top)) 3px; row-gap: 2px; }
-  .cockpit { --key-size: 44px; --inset-pad: 8px; --key-gap: 4px; --separation: 6px; --pad-gap: 8px; --info: 38px; --rail-gap: 10px; }
+  .cockpit { --key-size: 44px; --inset-pad: 8px; --key-gap: 4px; --separation: 14px; --pad-gap: 8px; --rail-gap: 6px; }
   .deck .control-side .btn { min-height: 42px; }
   .playfield .hint-zone .hintbar { font-size: 11px; padding-block: 0; line-height: 1.2; }
 }
 @media (max-width: 360px) {
-  .personal-best, .traypanel-title .paired-name { display: none; }
+  .traypanel-title .paired-name { display: none; }
   .board-column .board-meta { gap: 6px; font-size: 11px; }
 }
 @media (max-width: 980px) and (max-height: 640px) and (orientation: landscape),
@@ -276,57 +270,25 @@
     --inset-pad: 7px;
     --deck-gap: 8px;
     --pad-gap: 8px;
-    --feedback: 34px;
-    --info: 34px;
-    --rail-gap: 10px;
+    --info: 40px;
+    --rail-gap: 6px;
     max-width: calc(max(304px, var(--board-span)) + var(--separation) + var(--console));
   }
   .deck .control-side .btn { font-size: 11px; min-height: 40px; padding: 4px 2px; }
   .board-column .board-meta { gap: 6px; font-size: 11px; }
-  .board-tool { min-height: 34px; min-width: 34px; padding-inline: 5px; }
-  .personal-best, .traypanel-title :is(.dot,.paired-name) { display: none; }
+  .board-tool { min-height: 38px; padding-inline: 5px; }
+  .deck-tools .nearby { padding-inline: 6px; min-width: 54px; font-size: 11px; }
+  .deck-tools .nearby span { display: none; }
+  .deck-tools .modeswitch button { font-size: 11px; }
+  .traypanel-title :is(.dot,.paired-name) { display: none; }
   .deck .hud-right .traypanel { gap: 3px; padding: 3px; }
   .deck .hud-right .traypanel-options { gap: 3px; }
   .deck .hud-right .traypanel-options .opt { font-size: 11px; }
   .deck .hud-right .traypanel-head .traypanel-title { margin-left: 0; font-size: 11px; }
   .hud-right .traypanel-close { width: 32px; }
   .playfield .hint-zone .hintbar { min-height: 28px; font-size: 11px; }
-  .deck { margin-bottom: clamp(0px, 100cqh - var(--deck-height), var(--below)); }
+  .deck { margin-top: clamp(0px, 100cqh - var(--deck-height), var(--above)); }
   .app .deck { border-radius: 22px; }
 }
 
-/* The two-row boards have ample space above them for transient advice.
-   Keeping it out of the flow preserves the visual center of the toolbar. */
-@media (min-width: 981px) and (min-height: 561px), (orientation: portrait) and (min-height: 568px) {
-  .cockpit[data-shallow] .hint-zone { position: absolute; bottom: calc(100% + 8px); }
-}
-@media (min-width: 981px) and (min-height: 561px) {
-  .cockpit[data-shallow] {
-    --reserve: calc(var(--below) + var(--separation) + var(--pad-size) + 2 * var(--inset-pad) + 50px);
-    --rail-gap: var(--separation);
-  }
-}
-/* Narrow puzzles have free space beside the board even on the shortest
-   phones. Exchange the bottom rail for a column without moving the pad. */
-@media (orientation: portrait) and (max-width: 640px) and (max-height: 700px),
-       (orientation: landscape) and (max-height: 470px) {
-  .cockpit[data-tall]:not(:has(.daily-exit)) {
-    --rail-gap: 0px;
-    --info: 0px;
-  }
-  [data-tall] .board-column:not(:has(.daily-exit)) {
-    display: grid;
-    grid-template-columns: minmax(0, var(--board-span)) 86px;
-    justify-content: center;
-    gap: 16px;
-  }
-  [data-tall] .board-meta:not(:has(.daily-exit)) {
-    height: auto;
-    flex-direction: column;
-    gap: 12px;
-  }
-  [data-tall] .board-meta .personal-best { display: none; }
-  [data-tall] .board-meta .nearby { order: 0; }
-  [data-tall] .board-meta .board-tool { min-width: 72px; min-height: 40px; }
-}
 .rule-card p, .hintbar > span, .rules-controls p, .win-label, .lose-note { text-wrap: balance; }

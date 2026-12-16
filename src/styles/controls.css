@@ -280,23 +280,6 @@
   animation: panel-in calc(140ms * var(--site-motion)) ease;
 }
 
-/* must follow .is-hint / .is-flash: same specificity, so source order decides
-   whether a bar that is on its way out still replays its entry */
-.hintbar.is-leaving {
-  animation: panel-out calc(180ms * var(--site-motion)) ease forwards;
-}
-
-@keyframes panel-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-}
-
 .hintbar.flash-warn {
   color: #fca5a5;
   background: #f8717114;
@@ -307,14 +290,4 @@
   color: var(--site-accent);
   background: #67e8f910;
   border-color: #67e8f933;
-}
-
-.hintbar-close {
-  background: none;
-  border: none;
-  color: var(--site-muted);
-  cursor: pointer;
-  font-size: calc(12px * var(--site-type));
-  padding: 2px 4px;
-  flex: none;
 }

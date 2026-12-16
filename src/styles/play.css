@@ -1,35 +1,43 @@
-/* Board tools live on a single rail. Occupancy never changes its height. */
-.board-column .board-meta {
+/* The score and contextual feedback share a fixed row above the board. */
+.board-meta {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1vw, 14px);
-  width: 100%;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(100%, max(252px, var(--board-span)));
   height: var(--info);
-  white-space: nowrap;
   font: 600 13px/1.25 var(--site-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: normal;
-  opacity: 1;
 }
-
-/* The opening lesson reveals its tray on the first step. Keep the hint
-   stationary there and center all visible tools together on later boards. */
-[data-shallow] .board-meta:has(.ask-hint) {
-  display: grid;
-  grid-template-columns: 1fr auto auto 1fr;
-  grid-template-areas: "tray score hint .";
+.board-status { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; height: 100%; }
+.board-status:has(.hintbar) .benchmark { visibility: hidden; }
+.benchmark { padding-inline-start: 3px; white-space: nowrap; }
+.board-meta .ask-hint {
+  flex: none;
+  width: var(--info);
+  min-width: 0;
+  height: var(--info);
+  padding: 0;
 }
-.board-meta:has(.ask-hint) .benchmark { grid-area: score; }
-.board-meta .ask-hint { grid-area: hint; }
-.board-meta:has(.ask-hint) .nearby {
-  order: -1;
-  grid-area: tray;
-  justify-self: end;
-  padding-inline: 6px;
+.board-meta .ask-hint[aria-pressed="true"] {
+  color: var(--site-accent);
+  background: var(--shine), color-mix(in srgb, var(--site-accent) 20%, var(--opaque));
+  border-color: currentColor;
+}
+.board-meta .ask-hint[aria-busy="true"] svg { opacity: .55; }
+.board-meta .board-tool { white-space: nowrap; flex-shrink: 0; }
+.board-meta:has(.daily-exit) { width: min(100%, max(320px, var(--board-span))); }
+.traypanel-title.cycle-tray {
+  cursor: pointer;
+  color: var(--site-accent);
+  align-self: stretch;
+  border-radius: 10px;
   gap: 4px;
+  padding-inline: 3px;
+  white-space: nowrap;
+  background: var(--reflection);
 }
+.traypanel-title.cycle-tray:active { background: var(--lift); }
 .personal-best {
   margin-inline-start: 10px;
   padding-inline-start: 10px;
@@ -54,7 +62,7 @@
 .board-tool.tool-V, .board-tool.daily-exit { color: var(--dl-v); }
 .board-tool:is(:hover, :focus-visible, [aria-pressed="true"]) { border-color: currentColor; }
 .board-tool:active { background: color-mix(in srgb, currentColor 17%, var(--site-surface)); }
-.board-tool.nearby span { font-size: 18px; }
+.board-tool.nearby span { font-size: 16px; }
 .benchmark { color: var(--site-muted); }
 .cockpit[data-cue="right"] .dpad-right,
 .cockpit[data-cue="left"] .dpad-left,
@@ -141,7 +149,7 @@
 
 /* Focus the playfield. The mode switch and tray share one slot so the D-pad stays put. */
 
-.cockpit .panel-zone:empty, .deck:has(.traypanel) .modeswitch { display: none; }
+.cockpit .panel-zone:empty, .deck:has(.traypanel) .deck-tools { display: none; }
 .dpad-btn.is-lent { line-height: 1; gap: 2px; }
 .dpad-btn.is-lent .dpad-arrow { font-size: 16px; }
 .dpad-owner { font: 700 10px/1 var(--font-mono); color: var(--dl-h); }
@@ -149,6 +157,7 @@
 .board-column::before { inset-inline: 0; }
 .hint-zone .hintbar {
   width: fit-content;
+  padding: 2px 8px;
   max-width: min(100%, 590px);
   font-size: 13px;
   line-height: 1.45;
@@ -165,8 +174,7 @@
   cursor: pointer;
 }
 .hint-zone .hintbar.is-hint {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+  padding-inline: 0;
+  border: none;
   color: var(--site-fg);
 }

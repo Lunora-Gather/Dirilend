@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import type { Advice, Question } from "../game/advice";
 
-type Response = Advice | { kind: "loading" };
+export type AdviceState = Advice | { kind: "loading" };
 
 /** Start solving only by explicit request. The identity check also protects
  * against a queued message arriving in the render before effect cleanup. */
 export function useAdvice({ level, state, history }: Question, enabled: boolean) {
   const [request, setRequest] = useState<Question | null>(null);
-  const [reply, setReply] = useState<Response>({ kind: "loading" });
+  const [reply, setReply] = useState<AdviceState>({ kind: "loading" });
   const current = enabled && request?.state === state && request.level === level ? request : null;
   useEffect(() => {
     if (!current) {
@@ -16,7 +16,7 @@ export function useAdvice({ level, state, history }: Question, enabled: boolean)
     }
     let worker: Worker | undefined;
     let done = false;
-    const finish = (answer: Response) => {
+    const finish = (answer: AdviceState) => {
       if (!done) setReply(answer);
       done = true;
       worker?.terminate();

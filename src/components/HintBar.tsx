@@ -1,73 +1,42 @@
-import { useEffect, useRef, useState } from "react";
 import type { Flash } from "../hooks/useGame";
+import type { AdviceState } from "../hooks/useAdvice";
 import { useI18n } from "../lib/i18n";
+import { adviceText, describeAction } from "./guidance";
 
 interface HintBarProps {
   flash: Flash | null;
-  hint: string | null;
-  onDismissHint: () => void;
-  undoSteps: number;
+  advice: AdviceState | null;
   onRewind: (steps: number) => void;
 }
 
-/** Long enough for the leave animation, short enough that the slot never reads as
- *  "still showing something". */
-const LEAVE_MS = 180;
-
-/** Warnings take priority over guidance. Keep the last message during its
- * fade-out without letting a timer remove a newer hint. */
-export function HintBar({ flash, hint, onDismissHint, undoSteps, onRewind }: HintBarProps) {
-  const { t, tf } = useI18n();
-  const [leaving, setLeaving] = useState(false);
-  const shown = useRef<{ flash: Flash | null; hint: string | null }>({ flash: null, hint: null });
-
-  useEffect(() => {
-    if (flash || hint) {
-      shown.current = { flash, hint };
-      setLeaving(false);
-      return;
-    }
-    if (!shown.current.flash && !shown.current.hint) return;
-    setLeaving(true);
-    const id = window.setTimeout(() => {
-      shown.current = { flash: null, hint: null };
-      setLeaving(false);
-    }, LEAVE_MS);
-    return () => window.clearTimeout(id);
-  }, [flash, hint]);
-
-  const current = flash || hint ? { flash, hint } : shown.current;
-  // A new message always wins over the previous one's exit.
-  const isLeaving = leaving && !flash && !hint;
-
-  if (current.flash?.announceOnly) {
-    return <span className="sr-only" key={current.flash.seq} role="status">{current.flash.text}</span>;
+/** Only tray operations and problems need visible copy. Keep the full
+ * instruction available to screen readers even when the pad shows it. */
+export function HintBar({ flash, advice, onRewind }: HintBarProps) {
+  const { tf } = useI18n();
+  if (flash) {
+    return <div key={flash.seq} role="status"
+      className={flash.announceOnly ? "sr-only" : `hintbar is-flash flash-${flash.kind}`}>{flash.text}</div>;
   }
-  if (current.flash) {
-    return (
-      <div
-        key={current.flash.seq}
-        className={`hintbar is-flash flash-${current.flash.kind} ${isLeaving ? "is-leaving" : ""}`}
-        role="status"
-      >
-        {current.flash.text}
-      </div>
-    );
+  if (!advice) return null;
+  const announcement = adviceText(advice, tf);
+  if (advice.kind === "loading" || advice.kind === "step") {
+    const action = advice.kind === "step" ? advice.action : null;
+    return <>
+      <span role="status" className="sr-only">{announcement}</span>
+      {action && "trayId" in action && (
+        <span className="hintbar is-hint" aria-hidden>{describeAction(action, tf)}</span>
+      )}
+    </>;
   }
-  if (current.hint) {
-    return (
-      <div className={`hintbar is-hint ${isLeaving ? "is-leaving" : ""}`} role="status">
-        <span>{current.hint}</span>
-        {undoSteps > 0 && (
-          <button className="hint-undo" type="button" onClick={() => onRewind(undoSteps)}>
-            {tf("撤销 {n} 步", { n: undoSteps })}
-          </button>
-        )}
-        <button type="button" className="hintbar-close" onClick={onDismissHint} aria-label={t("收起提示")}>
-          ✕
+  const undo = advice.kind === "dead-end" ? advice.undo : 0;
+  return (
+    <div className="hintbar is-hint" role="status">
+      <span>{announcement}</span>
+      {undo > 0 && (
+        <button className="hint-undo" type="button" onClick={() => onRewind(undo)}>
+          {tf("撤销 {n} 步", { n: undo })}
         </button>
-      </div>
-    );
-  }
-  return null;
+      )}
+    </div>
+  );
 }

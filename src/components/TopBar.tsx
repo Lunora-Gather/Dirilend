@@ -30,7 +30,7 @@ export function TopBar({ game, open }: Props) {
       <span
         className={`turnchip ${game.mode === "challenge" && turnLeft <= 2 && !state.won ? "is-low" : ""}`}
       >
-        {t("回合")} <span key={state.turn} className="turnchip-num">{state.turn}</span>
+        <span className="turn-label">{t("回合")}</span> <span key={state.turn} className="turnchip-num">{state.turn}</span>
         {game.mode === "challenge" && <span className="turnchip-cap">/ {game.cap}</span>}
       </span>
       <div className="topbar-right">
@@ -60,7 +60,7 @@ export function TopBar({ game, open }: Props) {
         <span className="nav-divider" aria-hidden />
         <button
           type="button"
-          className="btn"
+          className="btn preference"
           onClick={() => game.setMuted(!game.muted)}
           aria-label={game.muted ? t("开启音效") : t("静音")}
           title={game.muted ? t("开启音效") : t("静音")}
@@ -81,7 +81,7 @@ export function TopBar({ game, open }: Props) {
         </button>
         <button
           type="button"
-          className="btn"
+          className="btn preference"
           onClick={() => game.setTheme(game.theme === "light" ? "dark" : "light")}
           aria-label={game.theme === "light" ? t("切换到暗色模式") : t("切换到亮色模式")}
           title={game.theme === "light" ? t("切换到暗色模式") : t("切换到亮色模式")}

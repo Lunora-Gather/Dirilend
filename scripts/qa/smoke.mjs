@@ -107,7 +107,6 @@ async function checkLayout(page, url) {
   // Transient feedback must occupy a stable slot instead of recentering the cockpit.
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".traypanel"));
-  await page.evaluate(() => document.querySelector(".hintbar-close")?.click());
   await page.waitForFunction(() => !document.querySelector(".hintbar"));
   await wait(200);
   const toastIdle = await metrics();
@@ -275,13 +274,17 @@ async function checkLayout(page, url) {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".traypanel"));
   await wait(200);
+  const toggleMobileTheme = async () => {
+    await page.getByRole("button", { name: "设置" }).click();
+    await page.getByRole("switch", { name: "深色模式" }).click();
+    await page.keyboard.press("Escape");
+    await page.locator(".modal-backdrop").waitFor({ state: "detached" });
+  };
   const mobileDarkLayout = await metrics();
-  await page.click('button[aria-label="切换到亮色模式"]');
-  await wait(250);
+  await toggleMobileTheme();
   const mobileLightLayout = await metrics();
   sameCockpit(mobileDarkLayout, mobileLightLayout, "mobile theme switch");
-  await page.click('button[aria-label="切换到暗色模式"]');
-  await wait(250);
+  await toggleMobileTheme();
   const mobileToastIdle = await metrics();
   await page.evaluate(() => {
     const button = [...document.querySelectorAll(".modeswitch button")].find((b) => b.textContent === "挑战");
@@ -305,7 +308,7 @@ async function checkLayout(page, url) {
   await page.waitForFunction(() => !document.querySelector(".hintbar"), undefined, { timeout: 4000 });
   sameCockpit(mobileToastIdle, await metrics(), "mobile invalid move feedback dismissal");
   const mobileTargets = await page.evaluate(() => ({
-    topbar: Math.min(...[...document.querySelectorAll(".topbar-right .btn")].map((el) => el.getBoundingClientRect().height)),
+    topbar: Math.min(...[...document.querySelectorAll(".topbar-right .btn")].filter(el => el.getClientRects().length).map((el) => el.getBoundingClientRect().height)),
     mode: Math.min(...[...document.querySelectorAll(".modeswitch button")].map((el) => el.getBoundingClientRect().height)),
   }));
   check(mobileTargets.topbar >= 40, `mobile top-bar target too small: ${mobileTargets.topbar}`);
@@ -371,20 +374,15 @@ async function checkLayout(page, url) {
   check(narrowPhoneTray.controlsBottom !== null && narrowPhoneTray.controlsBottom <= narrowPhoneTray.viewY + 1,
     `narrow phone tray controls bottom ${narrowPhoneTray.controlsBottom}`);
 
-  // Even an extended English hint must wrap inside the fixed 44px slot rather
-  // than riding up over the controls on a 320×568 phone.
+  // Check the English fallback next to the lamp on a 320×568 phone.
   const narrowEnglishHint = await page.evaluate(async () => {
     const zone = document.querySelector(".hint-zone");
     if (!zone) return null;
     const bar = document.createElement("div");
     bar.className = "hintbar is-hint";
     const copy = document.createElement("span");
-    copy.textContent = "Click a tray beside or under you to lend it a direction key. Once lent, you can no longer move that way yourself.";
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "hintbar-close";
-    close.textContent = "✕";
-    bar.append(copy, close);
+    copy.textContent = "No hint yet. Try undoing a move.";
+    bar.append(copy);
     zone.append(bar);
     await new Promise((resolve) => setTimeout(resolve, 250));
     const zoneRect = zone.getBoundingClientRect();

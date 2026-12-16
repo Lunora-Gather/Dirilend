@@ -171,7 +171,6 @@
   box-shadow: inset 0 2px 3px white, inset 0 -3px 4px #507aae66, 0 3px 7px #00193780, 0 0 25px #dff9ff80;
 }
 .player-slot:not(.is-riding) .player-halo { border-color: color-mix(in srgb, var(--dl-player) 35%, transparent); }
-.board-column .board-meta { opacity: 1; }
 .board-tool {
   border-radius: 999px;
   background: var(--shine), var(--pane);
@@ -180,7 +179,6 @@
 }
 .benchmark { color: var(--site-muted); }
 .hint-zone .hintbar { font-weight: 500; }
-.hintbar-close { color: var(--site-muted); }
 
 .deck {
   border-radius: 28px;
@@ -379,6 +377,8 @@
 .cockpit[data-lesson="left"] .dpad-left,
 .cockpit[data-lesson="wait"] .dpad-wait,
 .cockpit[data-lesson="tray"] .nearby,
+.cockpit:is([data-cue="lend"], [data-cue="recover"]) .nearby,
+.cockpit [data-suggested],
 .cockpit[data-lesson="hint"] .ask-hint,
 .cockpit[data-lesson="lend"] .opt[data-direction="right"],
 .cockpit[data-lesson="recover"] .opt-recover {

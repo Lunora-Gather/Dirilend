@@ -25,20 +25,6 @@ button {
   inset: -9px;
 }
 
-.hintbar-close {
-  min-width: 28px;
-  min-height: 28px;
-  display: grid;
-  place-items: center;
-  margin: -4px -6px -4px 0;
-  border-radius: 6px;
-}
-
-.hintbar-close:hover {
-  color: var(--site-fg);
-  background: color-mix(in srgb, var(--site-fg) 7%, transparent);
-}
-
 .modal {
   overscroll-behavior: contain;
 }

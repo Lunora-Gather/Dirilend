@@ -2,7 +2,7 @@
  *  Opens directly into play (or the restored save). The board is the center. */
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "./components/TopBar";
-import { adviceText, firstCrossing } from "./components/guidance";
+import { firstCrossing } from "./components/guidance";
 import { BoardTools } from "./components/BoardTools";
 import { useAdvice } from "./hooks/useAdvice";
 import { Replay } from "./components/Replay";
@@ -10,7 +10,6 @@ import { Board } from "./components/Board";
 import { CompletionModal } from "./components/CompletionModal";
 import { Controls } from "./components/Controls";
 import { DailyModal } from "./components/DailyModal";
-import { HintBar } from "./components/HintBar";
 import { LevelSelect } from "./components/LevelSelect";
 import { LoseOverlay } from "./components/LoseOverlay";
 import { ModeConfirmModal, ModeSwitch } from "./components/ModeSwitch";
@@ -61,9 +60,9 @@ function GameScreen({ game }: { game: Game }) {
   );
 
   const guide = useAdvice(game, game.mode === "standard" && !state.won && !modal);
-  const undoDepth = guide.advice?.kind === "dead-end" ? guide.advice.undo : 0;
   const suggestion = guide.advice?.kind === "step" ? guide.advice.action : null;
-  const suggestedTray = suggestion && "trayId" in suggestion ? suggestion.trayId : undefined;
+  const trayAdvice = suggestion && "trayId" in suggestion ? suggestion : null;
+  const suggestedTray = trayAdvice?.trayId;
   const cue = suggestion?.type === "move" ? suggestion.dir : suggestion?.type;
   const preview = previewAction ?? suggestion;
   const toggleHint = () => {
@@ -78,7 +77,12 @@ function GameScreen({ game }: { game: Game }) {
     [preview, state.won, game.lost, game.preview],
   );
 
-  const selectedTray = state.trays.find((t) => t.id === selectedTrayId) ?? null;
+  const nearby = state.won || game.lost ? [] : state.trays.filter(tray => inTrayRange(state, tray));
+  const selectedTray = nearby.find(tray => tray.id === selectedTrayId);
+  const suggested = nearby.find(tray => tray.id === suggestedTray);
+  const nextTray = selectedTray
+    ? nearby[(nearby.indexOf(selectedTray) + 1) % nearby.length]
+    : suggested ?? nearby[0];
 
   const dispatch = useCallback(
     (action: Action) => {
@@ -244,11 +248,20 @@ function GameScreen({ game }: { game: Game }) {
 
       <main className="stage">
         <div className="cockpit" style={{ "--cols": level.width, "--ratio": level.width / level.height } as CSSProperties}
-          data-shallow={level.height <= 2 || undefined} data-tall={level.height > level.width || undefined}
+          data-shallow={level.height <= 2 || undefined}
           data-cue={cue}
           data-lesson={!guide.advice && !game.flash && !armed && !modal ? lesson : undefined}>
           <div className="playfield">
             <div className="board-column">
+              <BoardTools
+                game={game}
+                hint={toggleHint}
+                advice={guide.advice}
+                results={() => {
+                  setLossDismissed(false);
+                  setWinDismissed(false);
+                }}
+              />
               <div className="board-zone">
                 <Board
                   level={level}
@@ -262,36 +275,27 @@ function GameScreen({ game }: { game: Game }) {
                   onTrayClick={handleTrayClick}
                 />
               </div>
-              <BoardTools
-                game={game}
-                selected={selectedTrayId}
-                select={handleTrayClick}
-                hint={toggleHint}
-                showingHint={Boolean(guide.advice)}
-                results={() => {
-                  setLossDismissed(false);
-                  setWinDismissed(false);
-                }}
-              />
-            </div>
-            <div className="hint-zone">
-              <HintBar
-                flash={game.flash}
-                hint={adviceText(guide.advice, tf)}
-                undoSteps={undoDepth}
-                onRewind={game.undo}
-                onDismissHint={guide.close}
-              />
             </div>
           </div>
           <div className="deck">
             <aside className="hud hud-right">
-              <ModeSwitch mode={game.mode} locked={game.dailyActive} onChange={requestModeChange} />
+              <div className="deck-tools">
+                <ModeSwitch mode={game.mode} locked={game.dailyActive} onChange={requestModeChange} />
+                {nextTray && !selectedTray && (
+                  <button type="button" className={`board-tool nearby tool-${nextTray.kind}`}
+                    onClick={() => handleTrayClick(nextTray.id)} aria-label={tf("选择附近托盘 {id}", { id: nextTray.id })}>
+                    <span aria-hidden>{nextTray.key ? DIR_ARROWS[nextTray.key] : nextTray.kind === "H" ? "↔" : "↕"}</span>
+                    {tf("托盘 {id}", { id: nextTray.id })}
+                  </button>
+                )}
+              </div>
               <div className="panel-zone">
                 {selectedTray ? (
                   <TrayPanel
                     state={state}
                     tray={selectedTray}
+                    cycle={nearby.length > 1 ? () => handleTrayClick(nextTray.id) : undefined}
+                    suggestion={armed ? null : trayAdvice}
                     linked={level.linked}
                     armed={armed}
                     isTouch={isTouch}
@@ -408,6 +412,8 @@ function GameScreen({ game }: { game: Game }) {
       )}
       {modal === "settings" && (
         <Settings
+          dark={game.theme === "dark"}
+          setDark={dark => game.setTheme(dark ? "dark" : "light")}
           muted={game.muted}
           setMuted={game.setMuted}
           reduceMotion={game.reduceMotion}
