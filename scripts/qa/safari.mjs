@@ -65,10 +65,12 @@ try {
   await click(".dpad-right");
   await click(".ask-hint");
   await waitFor(() => evaluate(`return !!document.querySelector(".hintbar.is-hint")`), "Missing lending cue");
-  for (const selector of [".deck .nearby", ".opt-lend[data-suggested]",
-    ".dpad-wait", ".opt-recover", ".dpad-right"]) {
-    await click(selector);
-  }
+  await click(".deck .nearby");
+  await click(".opt-lend[data-suggested]");
+  await click(".dpad-wait");
+  await click(".ask-hint");
+  await click(".opt-recover[data-suggested]");
+  await click(".dpad-right");
   await waitFor(() => evaluate("return !!document.querySelector('.win-actions')"), "No settlement");
   assert.equal(await evaluate("return document.querySelector('.turnchip-num').textContent.trim()"), "6");
   await click(".win-actions .btn-primary");

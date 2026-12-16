@@ -22,6 +22,8 @@ export interface SearchOptions {
   state?: GameState;
   /** Max states explored before reporting budget-exceeded (never "unsolvable"). */
   budget?: number;
+  /** Break ties between shortest paths without changing legal/replay order. */
+  preferFirst?: Action["type"];
   /** Finish the first winning layer and count all shortest action sequences. */
   countAll?: boolean;
 }
@@ -65,7 +67,11 @@ export function searchLevel(level: LevelData, opts: SearchOptions = {}): SearchR
     let path: Action[] | undefined;
     let count = 0;
     for (const node of layer.values()) {
-      for (const action of legalActions(level, node.state)) {
+      const actions = legalActions(level, node.state);
+      if (node.state === start && opts.preferFirst) {
+        actions.sort((a, b) => Number(b.type === opts.preferFirst) - Number(a.type === opts.preferFirst));
+      }
+      for (const action of actions) {
         const result = applyAction(level, node.state, action);
         if (!result.legal) continue;
         if (opts.forbidMultiTrayMove && result.events.trayMoves.length > 1) continue;

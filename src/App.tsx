@@ -2,7 +2,7 @@
  *  Opens directly into play (or the restored save). The board is the center. */
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "./components/TopBar";
-import { firstCrossing } from "./components/guidance";
+import { firstCrossing } from "./game/lesson";
 import { BoardTools } from "./components/BoardTools";
 import { useAdvice } from "./hooks/useAdvice";
 import { Replay } from "./components/Replay";

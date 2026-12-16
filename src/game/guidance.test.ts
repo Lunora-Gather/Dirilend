@@ -27,6 +27,19 @@ describe("on-demand advice", () => {
     }
   });
 
+  it("keeps the lamp on the six-step tutorial route even when another ending ties", () => {
+    const route = [right, right, { type: "lend", dir: "right", trayId: "H" },
+      wait, { type: "recover", trayId: "H" }, right] as const;
+    let state = createInitialState(level);
+    for (const action of route) {
+      expect(advise({ level, state, history: [] })).toEqual({
+        kind: "step", action, remaining: route.length - state.turn,
+      });
+      state = applyAction(level, state, action).state;
+    }
+    expect(state.won).toBe(true);
+  });
+
   it("distinguishes search exhaustion from a proven dead end", () => {
     expect(advise(currentBoard(newSession(), date), 1)).toEqual({ kind: "unknown" });
     const near = advance(newSession(), date, right).session;
