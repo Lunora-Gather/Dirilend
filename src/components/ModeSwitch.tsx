@@ -5,11 +5,12 @@ import { Modal } from "./Modal";
 interface ModeSwitchProps {
   mode: Mode;
   locked: boolean;
+  secret?: boolean;
   onChange: (mode: Mode) => void;
 }
 
 /** Difficulty control shares its slot with the active tray. */
-export function ModeSwitch({ mode, locked, onChange }: ModeSwitchProps) {
+export function ModeSwitch({ mode, locked, secret, onChange }: ModeSwitchProps) {
   const { t } = useI18n();
   return (
     <div className="modeswitch" role="group" aria-label={t("难度模式")}>
@@ -27,7 +28,7 @@ export function ModeSwitch({ mode, locked, onChange }: ModeSwitchProps) {
         disabled={locked}
         onClick={() => onChange("challenge")}
       >
-        {t("挑战")}
+        {secret ? t("不等待") : t("挑战")}
       </button>
     </div>
   );

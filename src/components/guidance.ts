@@ -16,6 +16,7 @@ export function describeAction(action: Action, tf: Translate) {
 export function adviceText(advice: AdviceState | null, tf: Translate) {
   if (!advice) return null;
   switch (advice.kind) {
+    case "clue": return tf(advice.text, {});
     case "loading": return tf("正在推演下一步…", {});
     case "unknown": return tf("暂时找不到提示，可以撤销后再试。", {});
     case "dead-end": return advice.undo

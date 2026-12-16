@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SECRETS, alternateRoom, secretFor } from "../levels/secrets";
 import { LEVELS } from "../levels";
 import { CHAPTERS, campaignStats, chapterLevels, chapterStats, isUnlocked, medalFor } from "../lib/progress";
 import { chapterOrd, useI18n } from "../lib/i18n";
@@ -71,6 +72,8 @@ function ChapterNav() {
 
 interface LevelSelectProps {
   currentId: string;
+  secretId?: string;
+  onSecret: (id: string) => void;
   confirmChange: boolean;
   completed: string[];
   inherited?: string[];
@@ -82,7 +85,7 @@ interface LevelSelectProps {
   onClose: () => void;
 }
 
-export function LevelSelect({ currentId, confirmChange, completed, inherited, best, challengeCompleted, campaignDone, onCompletion, onSelect, onClose }: LevelSelectProps) {
+export function LevelSelect({ currentId, secretId, onSecret, confirmChange, completed, inherited, best, challengeCompleted, campaignDone, onCompletion, onSelect, onClose }: LevelSelectProps) {
   const { lang, t, tf } = useI18n();
   const current = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState<number | null>(null);
@@ -98,7 +101,7 @@ export function LevelSelect({ currentId, confirmChange, completed, inherited, be
     } else if (bounds.bottom > view.bottom || bounds.top < view.top) {
       body.scrollTop += bounds.top - view.top - (view.height - bounds.height) / 2;
     }
-  }, [currentId, pending]);
+  }, [currentId, secretId, pending]);
 
   if (pending !== null) {
     const cancel = () => setPending(null);
@@ -138,11 +141,26 @@ export function LevelSelect({ currentId, confirmChange, completed, inherited, be
       {CHAPTERS.map((chapter) => {
         const stats = chapterStats(chapter.id, completed, best);
         const entries = chapterLevels(chapter.id);
+        const secret = SECRETS.find(l => l.chapter === chapter.id);
+        const room = secret && secretFor(secret.id, completed);
+        const rush = room && alternateRoom(room);
+        const active = room && (room.id === secretId || rush?.id === secretId);
+        const award = room && medalFor(best[room.id], room.par);
+        const rushAward = rush && medalFor(best[rush.id], rush.par);
         return (
           <section key={chapter.id} className="chapter">
             <header className="chapter-head">
               <span className="chapter-num">{tf("第{ord}章", { ord: chapterOrd(lang, chapter.id) })}</span>
               <span className="chapter-name">{t(chapter.name)}</span>
+              {room && <button className={`secret-link${active ? " is-current" : ""}`}
+                ref={active ? current : undefined}
+                aria-current={active ? "step" : undefined}
+                aria-label={tf("秘境 · {name}", { name: t(room.name) })}
+                title={t(room.tagline)} type="button" onClick={() => onSecret(active && secretId ? secretId : room.id)}>
+                {award ? <MedalIcon medal={award} size={15} /> : <span aria-hidden>✦</span>}
+                {t(room.name)}
+                {rushAward && <span aria-label={t("不等待")}>ϟ</span>}
+              </button>}
               <span className="chapter-count">{stats.done}/{stats.total}</span>
             </header>
             <ul className="levellist">
@@ -155,10 +173,10 @@ export function LevelSelect({ currentId, confirmChange, completed, inherited, be
                     <button
                       type="button"
                       title={unlocked ? t(level.tagline) : t("未解锁")}
-                      className={`levelcard ch-${chapter.id} ${level.id === currentId ? "is-current" : ""} ${unlocked ? "" : "is-locked"}`}
+                      className={`levelcard ch-${chapter.id} ${!secretId && level.id === currentId ? "is-current" : ""} ${unlocked ? "" : "is-locked"}`}
                       disabled={!unlocked}
-                      aria-current={level.id === currentId ? "step" : undefined}
-                      ref={level.id === currentId ? current : undefined}
+                      aria-current={!secretId && level.id === currentId ? "step" : undefined}
+                      ref={!secretId && level.id === currentId ? current : undefined}
                       onClick={() => confirmChange && level.id !== currentId ? setPending(index) : onSelect(index)}
                     >
                       <span className="levelcard-index">{String(index + 1).padStart(2, "0")}</span>

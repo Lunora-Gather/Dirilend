@@ -77,7 +77,12 @@ try {
   await waitFor(() => evaluate("return JSON.parse(localStorage.getItem('dirilend.save')).levelId === 'l05'"), "Next level not saved");
   await request("/refresh", {});
   await waitFor(() => evaluate("return document.querySelector('.level-name')?.textContent.includes('02')"), "Level 2 not restored");
-  console.log("Native Safari: layout, lending, riding, recovery, six-turn win and reload passed.");
+  await click(".ask-hint");
+  await waitFor(() => evaluate("return !!document.querySelector('.hint-step')"), "Level 2 clue missing");
+  assert.ok(await evaluate("return !document.querySelector('.cockpit[data-cue], .ghost-layer')"));
+  await click(".ask-hint");
+  await waitFor(() => evaluate("return !!document.querySelector('.cockpit[data-cue]')"), "Step missing");
+  console.log("Native Safari: layout, lending, riding, recovery, six-turn win, reload and staged hints passed.");
 } finally {
   if (session) await request("", undefined, "DELETE").catch(console.warn);
   driver.kill();

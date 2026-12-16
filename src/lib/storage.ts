@@ -3,6 +3,7 @@ import { replayActions } from "../game/replay";
 import { createInitialState, inBounds, isWinningState } from "../engine/engine";
 import { ALL_DIRS, trayAccepts, type Dir, type GameState, type LevelData } from "../engine/types";
 import { LEVELS, levelById } from "../levels";
+import { ROOMS, secretFor } from "../levels/secrets";
 import { dailyLevelFor } from "../levels/dailyDesigns";
 import { CHALLENGE_RESTARTS, isDailyGear, type DailyGear } from "./progress";
 import { isLang } from "./i18n";
@@ -114,7 +115,7 @@ function cleanDates(value: unknown): string[] {
 function cleanBest(value: unknown): Record<string, number> {
   if (!isRecord(value)) return {};
   const best: Record<string, number> = {};
-  for (const level of LEVELS) {
+  for (const level of [...LEVELS, ...ROOMS]) {
     const turns = value[level.id];
     if (isInt(turns) && turns >= level.par) best[level.id] = turns;
   }
@@ -161,12 +162,24 @@ export function loadSave(raw = readRawSave()): SaveData | null {
       if (!replayActions(design, daily.state, daily.actions).length) delete daily.actions;
     }
     const completed = cleanIds(data.completed);
+    const secrets: NonNullable<Session["secrets"]> = {};
+    if (isRecord(data.secrets)) {
+      for (const level of ROOMS) {
+        const run = data.secrets[level.id];
+        if (!isRecord(run) || !secretFor(level.id, completed) || !validState(run.state, level)) continue;
+        const history = validHistory(run.history, run.state, level) ? run.history : [];
+        secrets[level.id] = { levelId: level.id, state: run.state, history };
+      }
+    }
     const inherited = data.version < 5
       ? priorOrder.filter((id, i) => !completed.includes(id) &&
         (id === mainLevel.id || (i > 0 && completed.includes(priorOrder[i - 1]))))
       : cleanIds(data.inherited);
     return {
       version: SAVE_VERSION,
+      secrets,
+      secretId: typeof data.secretId === "string" && Object.hasOwn(secrets, data.secretId) && !data.dailyActive
+        ? data.secretId : undefined,
       inherited,
       levelId: mainLevel.id,
       state,
@@ -214,6 +227,11 @@ export function persistSave(data: SaveData): string | null {
     return raw;
   } catch {
     // Keep the live undo chain intact if the browser only has room for its tail.
+    if (data.secrets && Object.values(data.secrets).some(run => run.history.length > 400)) {
+      const secrets = Object.fromEntries(Object.entries(data.secrets).map(([id, run]) =>
+        [id, { ...run, history: run.history.slice(-400) }]));
+      return persistSave({ ...data, secrets });
+    }
     if (data.history.length > 400) return persistSave({ ...data, history: data.history.slice(-400) });
     return null;
   }

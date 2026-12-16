@@ -1,9 +1,9 @@
 /** Board rendering: cells, trays, player, preview ghosts. Display only —
  *  every position comes straight from the rule engine. */
 import { useId, useMemo, type CSSProperties } from "react";
-import { inTrayRange, linkPowered } from "../engine/engine";
+import { inTrayRange, linkPowered, playerHolds } from "../engine/engine";
 import type { Nudge } from "../hooks/useGame";
-import type { ActionResult, Dir, GameState, LevelData, TrayBlockEvent, TurnEvents } from "../engine/types";
+import type { ActionResult, Dir, GameState, LevelData, Pos, TrayBlockEvent, TurnEvents } from "../engine/types";
 import { DIR_ARROWS } from "../engine/types";
 import { toTraditional, useI18n } from "../lib/i18n";
 
@@ -50,6 +50,16 @@ function cellCenter(x: number, y: number, w: number, h: number): CSSProperties {
   };
 }
 
+// Walking onto a running tray makes a two-leg turn. Preserve the corner
+// in both the forecast and the short wake left by the previous turn.
+function journey(events: TurnEvents, destination: Pos) {
+  const ride = events.playerRode && events.trayMoves.find(m => m.to.x === destination.x && m.to.y === destination.y);
+  const points: Pos[] = [];
+  if (events.playerMove) points.push(events.playerMove.from);
+  if (ride) points.push(ride.from);
+  return [...points, destination].map(p => `${p.x + 0.5},${p.y + 0.5}`).join(" ");
+}
+
 export function Board({
   level,
   state,
@@ -75,10 +85,18 @@ export function Board({
   const nextMoves = new Set(preview?.events.trayMoves.map((m) => m.trayId) ?? []);
   const playerMoved = Boolean(lastEvents?.playerMove || lastEvents?.playerRode);
   const descriptionId = useId();
+  const gates = level.gates?.map(g => ({
+    ...g, open: !playerHolds(state, g.dir),
+    changes: previewState && playerHolds(previewState, g.dir) !== playerHolds(state, g.dir),
+  }));
+  const gateSummary = gates?.map(g => tf("第{x}列第{y}行，{arrow}门{status}", {
+    x: g.x + 1, y: g.y + 1, arrow: DIR_ARROWS[g.dir], status: g.open ? t("已开") : t("已关"),
+  })).join(" ");
 
   const blockedText = (reason: TrayBlockEvent["reason"], blockerTrayId?: string): string => {
     switch (reason) {
       case "tray": return tf("本回合被 {id} 挡住", { id: blockerTrayId ?? t("另一台托盘") });
+      case "gate": return t("先借出门上的方向键");
       case "wall": return t("本回合被墙壁挡住");
       case "bounds": return t("本回合已到棋盘边缘");
       case "player": return t("本回合被玩家挡住");
@@ -127,8 +145,8 @@ export function Board({
       tabIndex={0}
       style={{ "--cols": w, "--ratio": w / h } as CSSProperties}
     >
-      <span id={descriptionId} className="sr-only">{terrain} {liveSummary} {linkLabel}</span>
-      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveSummary} {linkLabel}</span>
+      <span id={descriptionId} className="sr-only">{terrain} {liveSummary} {linkLabel} {gateSummary}</span>
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveSummary} {linkLabel} {gateSummary}</span>
 
       {/* terrain */}
       <div
@@ -152,6 +170,24 @@ export function Board({
           )),
         )}
       </div>
+
+      {gates?.map(g => (
+        <div key={`${g.x}-${g.y}`} className="key-gate" data-open={g.open} data-preview={g.changes || undefined}
+          style={cellFrame(g.x, g.y, w, h)} aria-hidden>
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path className="gate-left" d="M13 7H8v26h5" />
+            <path className="gate-right" d="M27 7h5v26h-5" />
+            <path transform={`rotate(${{ up: 0, right: 90, down: 180, left: 270 }[g.dir]} 20 20)`}
+              strokeLinejoin="round" d="M20 26V14m-5 5 5-5 5 5"/>
+          </svg>
+        </div>
+      ))}
+
+      {lastEvents && playerMoved && (
+        <svg key={state.turn} className="wake" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden>
+          <polyline points={journey(lastEvents, state.player)} data-ride={lastEvents.playerRode} />
+        </svg>
+      )}
 
       {/* preview trajectories */}
       {previewState && preview && (
@@ -183,13 +219,7 @@ export function Board({
             );
           })}
           {(preview.events.playerMove || preview.events.playerRode) && (
-            <line
-              x1={state.player.x + 0.5}
-              y1={state.player.y + 0.5}
-              x2={previewState.player.x + 0.5}
-              y2={previewState.player.y + 0.5}
-              className="trace trace-player"
-            />
+            <polyline points={journey(preview.events, previewState.player)} className="trace trace-player" />
           )}
         </svg>
       )}

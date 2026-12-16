@@ -11,6 +11,8 @@ interface WinOverlayProps {
   newBest: boolean;
   improvement: number;
   chapterCleared: boolean;
+  unlock?: { label: string; open: () => void };
+  exitSecret?: () => void;
   hasNext: boolean;
   challenge: boolean;
   daily: boolean;
@@ -31,7 +33,7 @@ export function WinOverlay({
   best,
   newBest,
   improvement,
-  chapterCleared,
+  chapterCleared, unlock, exitSecret,
   hasNext,
   challenge,
   daily,
@@ -54,7 +56,7 @@ export function WinOverlay({
           <circle cx="32" cy="32" r="20" fill="none" stroke="var(--dl-exit)" strokeWidth="1.5" strokeDasharray="4 5" opacity="0.7" />
           <path d="M24 32.5l6 6 11-12.5" fill="none" stroke="var(--dl-exit)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <p className="win-level">{t(level.name)}</p>
+        <p className="win-level">{t(level.name)}{level.noWait && ` · ${t("不等待")}`}</p>
         {(challenge || daily) && (
           <p className="win-badges">
             {daily && <span className="win-badge badge-daily">{t("每日挑战达成")}</span>}
@@ -95,6 +97,9 @@ export function WinOverlay({
             </p>
           ) : null;
         })()}
+        {unlock && <button className="secret-link" type="button" onClick={unlock.open}>
+          <span aria-hidden>✦</span>{unlock.label} →
+        </button>}
         <div className="win-actions">
           <button type="button" className="btn" onClick={onRetry}>
             ⟲ {daily ? t("再玩一次") : t("再试一次")}
@@ -103,6 +108,8 @@ export function WinOverlay({
             <button type="button" className="btn btn-primary" onClick={onExitDaily}>
               {t("← 返回战役")}
             </button>
+          ) : exitSecret ? (
+            <button type="button" className="btn btn-primary" onClick={exitSecret}>{t("← 返回战役")}</button>
           ) : campaignDone ? (
             <button type="button" className="btn btn-primary" onClick={onCompletion}>
               {t("战役结算 →")}

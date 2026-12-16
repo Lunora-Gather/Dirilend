@@ -24,6 +24,7 @@ import { useGameInput } from "./hooks/useGameInput";
 import { useGame, type Game } from "./hooks/useGame";
 import { type Mode } from "./lib/progress";
 import { LanguageContext, useI18n } from "./lib/i18n";
+import { SECRETS, alternateRoom } from "./levels/secrets";
 import { LEVELS } from "./levels";
 
 type ModalKind = "replay" | "levels" | "settings" | "demo" | "rules" | "daily" | "completion" | "runOver" | "modeConfirm" | null;
@@ -240,6 +241,8 @@ function GameScreen({ game }: { game: Game }) {
     if (modal === "replay" && game.frames.length < 2) setModal(null);
   }, [modal, game.frames]);
 
+  const unlocked = game.chapterCleared && SECRETS.find(l => l.chapter === level.chapter);
+  const exitSecret = () => game.selectLevel(levelIndex);
   const showWin = state.won && !winDismissed && !modal;
 
   return (
@@ -280,7 +283,12 @@ function GameScreen({ game }: { game: Game }) {
           <div className="deck">
             <aside className="hud hud-right">
               <div className="deck-tools">
-                <ModeSwitch mode={game.mode} locked={game.dailyActive} onChange={requestModeChange} />
+                {game.secret
+                  ? <ModeSwitch secret mode={level.noWait ? "challenge" : "standard"} locked={false}
+                      onChange={mode => {
+                        if ((mode === "challenge") !== Boolean(level.noWait)) game.enterSecret(alternateRoom(level).id);
+                      }} />
+                  : <ModeSwitch mode={game.mode} locked={game.dailyActive} onChange={requestModeChange} />}
                 {nextTray && !selectedTray && (
                   <button type="button" className={`board-tool nearby tool-${nextTray.kind}`}
                     onClick={() => handleTrayClick(nextTray.id)} aria-label={tf("选择附近托盘 {id}", { id: nextTray.id })}>
@@ -315,6 +323,8 @@ function GameScreen({ game }: { game: Game }) {
               </div>
               <Controls
                 disabled={state.won || game.lost}
+                noWait={level.noWait}
+                transfer={game.lastEvents?.lent?.dir ?? game.lastEvents?.recovered?.dir}
                 trays={state.trays}
                 onLentClick={handleLentClick}
                 canUndo={game.canUndo}
@@ -363,6 +373,10 @@ function GameScreen({ game }: { game: Game }) {
           newBest={game.newBest}
           improvement={game.improvement}
           chapterCleared={game.chapterCleared}
+          unlock={unlocked ? { label: tf("秘境 · {name}", { name: t(unlocked.name) }), open: () => game.enterSecret(unlocked.id) }
+            : game.secret && !level.noWait ? { label: t("不等待"), open: () => game.enterSecret(alternateRoom(level).id) }
+            : undefined}
+          exitSecret={game.secret ? exitSecret : undefined}
           hasNext={game.nextIndex >= 0}
           challenge={game.mode === "challenge"}
           daily={game.dailyActive}
@@ -396,6 +410,11 @@ function GameScreen({ game }: { game: Game }) {
       {modal === "levels" && (
         <LevelSelect
           currentId={LEVELS[levelIndex].id}
+          secretId={game.secret?.id}
+          onSecret={id => {
+            game.enterSecret(id);
+            setModal(null);
+          }}
           inherited={game.inherited}
           confirmChange={game.campaignInProgress}
           completed={game.completed}
@@ -426,7 +445,7 @@ function GameScreen({ game }: { game: Game }) {
         />
       )}
       {modal === "demo" && <DemoModal onClose={() => setModal("settings")} />}
-      {modal === "rules" && <RulesModal onClose={() => setModal(null)} />}
+      {modal === "rules" && <RulesModal gates={Boolean(level.gates)} onClose={() => setModal(null)} />}
       {modal === "daily" && (
         <DailyModal
           today={game.today}

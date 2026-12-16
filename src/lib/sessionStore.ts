@@ -36,7 +36,7 @@ export function createSessionStore(today: string) {
     publish(next);
     // Restoring a preference change also creates a fresh turn-zero state.
     // Only announce a sync if the visible board actually changed.
-    return local.levelId !== next.levelId || local.state.turn !== next.state.turn ||
+    return local.secretId !== next.secretId || local.levelId !== next.levelId || local.state.turn !== next.state.turn ||
       local.mode !== next.mode || local.dailyActive !== next.dailyActive;
   }
 

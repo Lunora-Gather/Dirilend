@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef } from "react";
 
 export type SoundName =
+  | "ride"
+  | "gate"
   | "move"
   | "wait"
   | "lend"
@@ -42,6 +44,19 @@ interface Recipe {
 const MASTER_GAIN = 0.72;
 
 const RECIPES: Record<SoundName, Recipe> = {
+  ride: {
+    tones: [
+      { freq: 246, end: 330, dur: 0.17, type: "sine", gain: 0.065 },
+      { freq: 370, end: 494, dur: 0.16, type: "triangle", gain: 0.025, delay: 0.025 },
+    ],
+  },
+  gate: {
+    tones: [
+      { freq: 440, end: 554, dur: 0.12, type: "sine", gain: 0.085 },
+      { freq: 659, dur: 0.18, type: "triangle", gain: 0.055, delay: 0.06 },
+      { freq: 880, dur: 0.24, type: "sine", gain: 0.05, delay: 0.095 },
+    ],
+  },
   move: {
     tones: [
       { freq: 360, end: 270, dur: 0.075, type: "sine", gain: 0.1, attack: 0.004 },

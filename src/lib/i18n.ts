@@ -33,6 +33,7 @@ const TW_PHRASES: [string, string][] = [
 
 /** Simplified→Traditional character map covering every differing character in the corpus. */
 const S2T: Record<string, string> = {
+  间: "間", 锚: "錨", 刹: "剎", 侧: "側", 处: "處",
   联: "聯", 对: "對", 轨: "軌", 转: "轉", 夺: "奪", 仅: "僅", 摆: "擺",
   黄: "黃",
   齐: "齊", 蓝: "藍", 里: "裡", 获: "獲", 奖: "獎", 绩: "績",

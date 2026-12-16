@@ -10,6 +10,8 @@ export interface Pressed {
 
 interface ControlsProps {
   disabled: boolean;
+  transfer?: Dir;
+  noWait?: boolean;
   trays: readonly TrayState[];
   onLentClick: (dir: Dir) => void;
   canUndo: boolean;
@@ -30,7 +32,7 @@ const DPAD: { dir: Dir; label: string }[] = [
   { dir: "down", label: "下移" },
 ];
 
-export function Controls({ disabled, trays, onLentClick, canUndo, restartsLeft, restartsCap, pressed = null, onAction, onUndo, onRestart, onPreview }: ControlsProps) {
+export function Controls({ disabled, noWait, transfer, trays, onLentClick, canUndo, restartsLeft, restartsCap, pressed = null, onAction, onUndo, onRestart, onPreview }: ControlsProps) {
   const { t, tf } = useI18n();
   const hover = (action: Action | null) => () => onPreview(action);
   // Keyboard play has no :active state, so the button it drove lights up instead.
@@ -64,6 +66,7 @@ export function Controls({ disabled, trays, onLentClick, canUndo, restartsLeft, 
                 </svg>
               </span>
               {owner && <span className={`dpad-owner tool-${owner.kind}`} aria-hidden>{owner.id}</span>}
+              {transfer === dir && <span className="key-transfer" aria-hidden />}
               {echo(`dpad-${dir}`)}
             </button>
           );
@@ -72,16 +75,20 @@ export function Controls({ disabled, trays, onLentClick, canUndo, restartsLeft, 
           type="button"
           className="dpad-btn dpad-wait"
           style={{ gridArea: "wait" }}
-          disabled={disabled}
-          aria-label={t("等待一回合")}
+          disabled={disabled || noWait}
+          aria-label={noWait ? t("本局不能等待") : t("等待一回合")}
           onClick={() => onAction({ type: "wait" })}
           onMouseEnter={hover({ type: "wait" })}
           onMouseLeave={hover(null)}
           onFocus={hover({ type: "wait" })}
           onBlur={hover(null)}
         >
-          <span className="dpad-wait-dot" aria-hidden />
-          <span className="dpad-wait-text">{t("等待")}</span>
+          {noWait ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <circle cx="12" cy="12" r="9" /><path d="m5.5 5.5 13 13" />
+          </svg> : <>
+            <span className="dpad-wait-dot" aria-hidden />
+            <span className="dpad-wait-text">{t("等待")}</span>
+          </>}
           {echo("dpad-wait")}
         </button>
       </div>

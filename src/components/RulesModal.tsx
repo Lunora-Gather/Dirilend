@@ -2,12 +2,16 @@ import { useI18n } from "../lib/i18n";
 import { Modal } from "./Modal";
 
 /** Rules reference with miniature board diagrams in the game's own palette. */
-export function RulesModal({ onClose }: { onClose: () => void }) {
+export function RulesModal({ gates, onClose }: { gates?: boolean; onClose: () => void }) {
   const { t } = useI18n();
   return (
     <Modal title={t("规则手册")} onClose={onClose} wide className="modal-rules">
       <div className="rules">
         <div className="rules-grid">
+          {gates && <section className="rule-card rule-card-wide">
+            <div className="rule-card-head"><h3>{t("借键门")}</h3></div>
+            <p>{t("借出门上标记的方向键，玩家和托盘才能进入。收回后门关闭，已在门内仍可离开。")}</p>
+          </section>}
           <section className="rule-card">
             <div className="rule-card-head">
               <h3>{t("借出")}</h3>

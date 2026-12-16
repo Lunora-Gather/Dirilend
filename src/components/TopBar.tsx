@@ -24,7 +24,7 @@ export function TopBar({ game, open }: Props) {
       </div>
       <div className="levelinfo">
         <span className="level-name">
-          {game.dailyActive ? t("每日") : String(levelIndex + 1).padStart(2, "0")} · {t(level.name)}
+          {level.noWait ? t("不等待") : game.secret ? t("秘境") : game.dailyActive ? t("每日") : String(levelIndex + 1).padStart(2, "0")} · {t(level.name)}
         </span>
       </div>
       <span

@@ -16,7 +16,7 @@ npm run qa      # 在已有 dist/ 上启动临时本地预览，用后台 WebKit
 npm run verify  # 依次运行测试、关卡审计、类型检查、生产构建和 WebKit 验收
 ```
 
-可用 `npm run qa -- --game-only` 单独检查战役、触摸、提示、复盘、每日与多标签页流程，另含末关英文界面的七组尺寸回归。
+可用 `npm run qa -- --game-only` 单独检查战役、秘境的两种玩法、触摸、提示、复盘、每日与多标签页流程，另含末关英文界面的七组尺寸回归。
 `npm run qa -- --layout-only` 单独检查布局、章节跳转、规则图文对齐、键盘可达性、模式切换与减少动效。传入 URL 可检查已有服务，
 例如 `npm run qa -- http://127.0.0.1:5173/`。后台 WebKit 验收不覆盖原生 Safari 和真机触控。
 
@@ -29,8 +29,9 @@ src/
     engine.ts    applyAction / legalActions / 状态派生
     solver.ts    按层 BFS，共用最短路径、等长解计数和机制限制
   game/
-    session.ts   纯函数管理回合、战役与每日局面、重来配额、通关记录
+    session.ts   纯函数管理回合、战役、秘境与每日局面、重来配额、通关记录
     sync.ts      多标签页的记录合并与局面保留策略
+    clues.ts     首次提示的开局线索与局中策略
     advice.ts    计算下一步和可恢复的回合，advice.worker.ts 在后台执行
     replay.ts    通过撤销历史或操作记录还原每回合棋盘与事件
   levels/        战役与每日关卡共用 parse.ts 校验，每种托盘设计只解析一次
@@ -72,6 +73,7 @@ LocalStorage 键 `dirilend.save`，**版本号 5**（兼容 v1 至 v4）：当�
 存档安全回退为新局，非法坐标、重复托盘、重复方向键与异常历史会被拒绝或清理。
 
 v5 以关卡 ID 保留原有的棋盘、奖牌和最佳回合，并通过 `inherited` 保留原顺序中已解锁的关卡。旧版全通后新增 7 道未完成题。
+秘境沿用 v5 的可选字段机制。`secretId` 指向当前秘境，`secrets` 按关卡和玩法保存独立棋局，`best` 共用最短纪录表。战役统计只遍历主线 ID。读档会校验章节是否完成、棋盘和历史是否有效，损坏的秘境不会重置战役。
 v4 新增可选字段 `dailyActive`，区分正在玩的棋盘与已暂停的每日进度。旧存档缺少该字段时沿用原来的恢复规则。
 标准模式保留撤销历史，复盘最多展示最近 400 步。浏览器容量不足时优先保留最近 400 步用于刷新恢复。
 挑战和每日模式用可选字段 `actions` 保存操作，不追加撤销历史。读档时由引擎重放并核对终局。
@@ -85,9 +87,11 @@ v4 新增可选字段 `dailyActive`，区分正在玩的棋盘与已暂停的每
 
 运行 `npm run audit` 后检查 `audit/campaign.json`，核对最短步数和预期机制。比如让两台托盘接力时，可以查看移除其中一台后的 `withoutTray`，以及禁止同回合多台移动后的 `noMultiShortest`。新增机制或调整顺序时同步检查关卡测试、翻译、旧存档迁移和章节统计。
 
+[秘境定义](../src/levels/secrets.ts) 同时记录两种玩法的最短步数。[秘境测试](../src/game/secrets.test.ts) 检查最短解与复盘，逐道封门验证必要性，并确认拿掉全部门能缩短路线、禁用等待会改变最优路线。
+
 ## GitHub Pages
 
-[发布工作流](../.github/workflows/pages.yml) 在远程 macOS 上安装锁定依赖，执行测试、关卡审计和生产构建，再用原生 Safari 完成首关、进入第二关并刷新检查存档。拉取请求仅验证，主分支验证通过后发布同一份 `dist/`。Pages 的构建来源选择 GitHub Actions。
+[发布工作流](../.github/workflows/pages.yml) 在远程 macOS 上安装锁定依赖，执行测试、关卡审计和生产构建，再用原生 Safari 完成首关、进入第二关并刷新检查存档和两级提示。拉取请求仅验证，主分支验证通过后发布同一份 `dist/`。Pages 的构建来源选择 GitHub Actions。
 
 构建使用相对路径。后台 WebKit 默认在 `/Dirilend/` 下验证生产包。线上回归可执行以下命令。
 

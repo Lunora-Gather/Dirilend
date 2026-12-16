@@ -48,6 +48,8 @@ export interface LevelData {
   player: Pos;
   trays: TraySpec[];
   /** These two motors are powered only while both trays hold a key. */
+  noWait?: boolean;
+  gates?: Array<Pos & { dir: Dir }>;
   linked?: [string, string];
   exit: Pos;
   /** Verified minimum turn count (BFS solver). */
@@ -79,6 +81,8 @@ export type IllegalReason =
   | "already-won"
   | "key-not-held"
   | "out-of-bounds"
+  | "wait-disabled"
+  | "gate-closed"
   | "wall"
   | "void-no-tray"
   | "no-such-tray"
@@ -87,7 +91,7 @@ export type IllegalReason =
   | "incompatible-key"
   | "out-of-range";
 
-export type BlockReason = "bounds" | "wall" | "tray" | "player" | "conflict";
+export type BlockReason = "bounds" | "gate" | "wall" | "tray" | "player" | "conflict";
 
 export interface TrayMoveEvent {
   trayId: string;

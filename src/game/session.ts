@@ -1,6 +1,7 @@
 /** Session rules. All time, browser storage and feedback come from the caller. */
 import { applyAction, createInitialState } from "../engine/engine";
 import type { Action, GameState, LevelData } from "../engine/types";
+import { secretFor } from "../levels/secrets";
 import { LEVELS } from "../levels";
 import { dailyLevelFor } from "../levels/dailyDesigns";
 import type { Lang } from "../lib/i18n";
@@ -32,6 +33,8 @@ export interface Preferences {
 export interface Session extends BoardRun, Preferences {
   mode: Mode;
   challengeRestartsLeft: number;
+  secrets?: Record<string, BoardRun>;
+  secretId?: string;
   daily: DailySlice | null;
   dailyActive: boolean;
   completed: string[];
@@ -73,14 +76,16 @@ export function currentBoard(s: Session, today: string) {
   const daily = s.daily?.date === today ? s.daily : null;
   const design = daily && dailyLevelFor(daily.levelId, daily.gear);
   const dailyActive = Boolean(s.dailyActive && design);
-  const level = dailyActive && design ? design : LEVELS[levelIndex];
-  const { state, history, actions } = dailyActive && daily ? daily : s;
-  const mode = dailyActive ? "challenge" : s.mode;
+  const secret = !dailyActive && s.secretId ? secretFor(s.secretId, s.completed) : undefined;
+  const level = secret ?? (dailyActive && design ? design : LEVELS[levelIndex]);
+  const run = secret ? s.secrets?.[secret.id] ?? fresh(secret) : dailyActive && daily ? daily : s;
+  const { state, history, actions } = run;
+  const mode = secret ? "standard" : dailyActive ? "challenge" : s.mode;
   const cap = dailyActive && daily ? dailyCap(level.par, daily.gear) : challengeCap(level.par);
   const lost = mode === "challenge" && !state.won && state.turn >= cap;
   const dailyNeedsRestart = Boolean(daily && design && !daily.state.won &&
     daily.state.turn >= dailyCap(design.par, daily.gear));
-  return { levelIndex, level, state, history, actions, mode, cap, lost, dailyActive, daily, dailyNeedsRestart };
+  return { levelIndex, level, secret, state, history, actions, mode, cap, lost, dailyActive, daily, dailyNeedsRestart };
 }
 
 function include(ids: string[], id: string) {
@@ -89,9 +94,15 @@ function include(ids: string[], id: string) {
 
 /** Only a legal turn can change a board. Its records and quota change atomically. */
 export function advance(s: Session, today: string, action: Action) {
-  const { level, state, mode, lost, dailyActive, daily } = currentBoard(s, today);
+  const { level, state, mode, secret, history, lost, dailyActive, daily } = currentBoard(s, today);
   const result = lost ? null : applyAction(level, state, action);
   if (!result?.legal) return { session: s, result, newBest: false };
+  if (secret) {
+    const run = { levelId: level.id, state: result.state, history: [...history, state] };
+    const newBest = result.won && result.state.turn < (s.best[level.id] ?? Infinity);
+    const best = newBest ? { ...s.best, [level.id]: result.state.turn } : s.best;
+    return { session: { ...s, secrets: { ...s.secrets, [level.id]: run }, best }, result, newBest };
+  }
   const log = dailyActive ? daily?.actions : s.actions;
   const actions = mode === "challenge" && (log?.length ?? 0) === state.turn ? [...(log ?? []), action] : undefined;
   if (dailyActive && daily) {
@@ -122,25 +133,32 @@ export type Command =
   | { type: "restart" | "renew" | "exitDaily" }
   | { type: "retryFrom"; turn: number }
   | { type: "mode"; mode: Mode }
+  | { type: "secret"; id: string }
   | { type: "select"; index: number }
   | { type: "daily"; gear: DailyGear }
   | { type: "preferences"; values: Partial<Preferences> };
 
 export function transition(s: Session, today: string, command: Command): Session {
-  const { dailyActive, daily, dailyNeedsRestart, level, state, mode } = currentBoard(s, today);
+  const { dailyActive, daily, dailyNeedsRestart, level, state, mode, secret, history } = currentBoard(s, today);
+  const rewind = (index: number): Session => {
+    const frame = { state: history[index], history: history.slice(0, index) };
+    if (!secret) return { ...s, ...frame };
+    return { ...s, secrets: { ...s.secrets, [secret.id]: { levelId: secret.id, ...frame } } };
+  };
   switch (command.type) {
     case "undo": {
       const steps = command.steps ?? 1;
-      if (mode === "challenge" || !Number.isSafeInteger(steps) || steps < 1 || steps > s.history.length) return s;
-      return { ...s, state: s.history[s.history.length - steps], history: s.history.slice(0, -steps) };
+      if (mode === "challenge" || !Number.isSafeInteger(steps) || steps < 1 || steps > history.length) return s;
+      return rewind(history.length - steps);
     }
     case "retryFrom": {
       if (dailyActive || mode !== "standard" || !state.won) return s;
-      const index = s.history.findIndex(frame => frame.turn === command.turn);
+      const index = history.findIndex(frame => frame.turn === command.turn);
       if (index < 0) return s;
-      return { ...s, state: s.history[index], history: s.history.slice(0, index) };
+      return rewind(index);
     }
     case "restart": {
+      if (secret) return { ...s, secrets: { ...s.secrets, [secret.id]: fresh(secret) } };
       if (dailyActive && daily) return { ...s, daily: { ...daily, ...fresh(level) } };
       let left = s.challengeRestartsLeft;
       if (mode === "challenge") {
@@ -156,21 +174,28 @@ export function transition(s: Session, today: string, command: Command): Session
       if (dailyActive || mode !== "challenge") return s;
       return { ...s, ...fresh(level), challengeRestartsLeft: CHALLENGE_RESTARTS };
     case "mode":
-      if (dailyActive || mode === command.mode) return s;
+      if (secret || dailyActive || mode === command.mode) return s;
       return { ...s, ...fresh(level), mode: command.mode, challengeRestartsLeft: CHALLENGE_RESTARTS };
+    case "secret": {
+      const target = secretFor(command.id, s.completed);
+      if (!target || target === secret) return s;
+      const saved = s.secrets?.[target.id];
+      const run = saved && !saved.state.won ? saved : fresh(target);
+      return { ...resume(s, today), dailyActive: false, secretId: target.id, secrets: { ...s.secrets, [target.id]: run } };
+    }
     case "select": {
       const target = LEVELS[command.index];
       if (!target) return s;
-      if (target.id === s.levelId) return dailyActive ? { ...s, dailyActive: false } : s;
+      if (target.id === s.levelId) return dailyActive || secret ? { ...s, dailyActive: false, secretId: undefined } : s;
       if (!isUnlocked(command.index, s.completed, s.inherited)) return s;
-      return { ...s, ...fresh(target), dailyActive: false, challengeRestartsLeft: CHALLENGE_RESTARTS };
+      return { ...s, ...fresh(target), secretId: undefined, dailyActive: false, challengeRestartsLeft: CHALLENGE_RESTARTS };
     }
     case "daily": {
       const gear = daily?.gear ?? command.gear;
       const design = dailyLevelFor(daily?.levelId ?? dailyLevelId(today), gear);
       if (!design) return s;
       const run = daily && !dailyNeedsRestart ? daily : { ...fresh(design), date: today, gear };
-      return { ...s, dailyActive: true, daily: run };
+      return { ...s, secretId: undefined, dailyActive: true, daily: run };
     }
     case "exitDaily":
       return s.dailyActive ? { ...s, dailyActive: false } : s;

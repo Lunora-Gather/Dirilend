@@ -96,6 +96,11 @@ function illegal(state: GameState, reason: IllegalReason): ActionResult {
   return { legal: false, reason, state, events: emptyEvents(), won: state.won };
 }
 
+/** Gates check entry only. A rider can recover on a threshold and leave it. */
+function gateClosed(level: LevelData, state: GameState, x: number, y: number) {
+  return level.gates?.some(g => g.x === x && g.y === y && playerHolds(state, g.dir));
+}
+
 function moveTarget(level: LevelData, state: GameState, dir: Dir): Pos | IllegalReason {
   const { dx, dy } = DIR_VECTORS[dir];
   const x = state.player.x + dx;
@@ -103,6 +108,7 @@ function moveTarget(level: LevelData, state: GameState, dir: Dir): Pos | Illegal
   const cell = cellAt(level, x, y);
   if (!cell) return "out-of-bounds";
   if (cell === "wall") return "wall";
+  if (gateClosed(level, state, x, y)) return "gate-closed";
   if (cell === "void" && !trayAt(state, x, y)) return "void-no-tray";
   return { x, y };
 }
@@ -117,7 +123,7 @@ export function trayActions(state: GameState, tray: TrayState, keys = getPlayerK
 
 export function legalActions(level: LevelData, state: GameState): Action[] {
   if (state.won) return [];
-  const actions: Action[] = [{ type: "wait" }];
+  const actions: Action[] = level.noWait ? [] : [{ type: "wait" }];
   const keys = getPlayerKeys(state);
   for (const dir of keys) {
     if (typeof moveTarget(level, state, dir) !== "string") actions.push({ type: "move", dir });
@@ -188,6 +194,7 @@ export function applyAction(level: LevelData, state: GameState, action: Action):
       break;
     }
     case "wait":
+      if (level.noWait) return illegal(state, "wait-disabled");
       break;
   }
 
@@ -214,6 +221,10 @@ export function applyAction(level: LevelData, state: GameState, action: Action):
     }
     if (level.cells[target.y][target.x] === "wall") {
       blocked.push({ trayId: tray.id, reason: "wall", target });
+      continue;
+    }
+    if (gateClosed(level, next, target.x, target.y)) {
+      blocked.push({ trayId: tray.id, reason: "gate", target });
       continue;
     }
     const blocker = trayAt(state, target.x, target.y);

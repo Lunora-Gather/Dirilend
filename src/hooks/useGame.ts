@@ -30,6 +30,8 @@ export interface Nudge {
 }
 
 export const ILLEGAL_TEXT: Record<string, string> = {
+  "wait-disabled": "本局不能等待",
+  "gate-closed": "先借出门上的方向键",
   "key-not-held": "方向键已借出",
   "out-of-bounds": "前方是棋盘之外",
   wall: "前方是墙壁",
@@ -53,7 +55,7 @@ export function useGame() {
   } = session;
   const {
     level, levelIndex, state, history, actions, daily, dailyActive, dailyNeedsRestart,
-    cap, lost, mode: effectiveMode,
+    cap, lost, secret, mode: effectiveMode,
   } = useMemo(() => currentBoard(session, today), [session, today]);
   const [flash, setFlash] = useState<Flash | null>(null);
   const [nudge, setNudge] = useState<Nudge | null>(null);
@@ -140,6 +142,7 @@ export function useGame() {
       }
 
       setFlash(null);
+      setNudge(null);
       setLastEvents(result.events);
       const ev = result.events;
       const { player } = result.state;
@@ -147,20 +150,24 @@ export function useGame() {
         showFlash({ text: translate(language, "收回全部方向键才能通关。"), kind: "warn" });
       }
       if (result.won) {
-        const chapterCleared = !dailyActive && !completed.includes(level.id) &&
+        const chapterCleared = !secret && !dailyActive && !completed.includes(level.id) &&
           LEVELS.every(l => l.chapter !== level.chapter || l.id === level.id || completed.includes(l.id));
         const improvement = newBest && best[level.id] ? best[level.id] - result.state.turn : 0;
         setFinish({ newBest, improvement, chapterCleared });
         play(chapterCleared ? "chapter" : "win");
+      } else if (ev.lent && level.gates?.some(g => g.dir === ev.lent?.dir)) {
+        play("gate");
       } else if (ev.lent && level.linked?.includes(ev.lent.trayId) && linkPowered(level, result.state)) {
         play("link");
-      } else if (ev.blocked.length > 0) {
-        play("blocked");
       } else if (ev.lent) {
         play("lend");
       } else if (ev.recovered) {
         play("recover");
-      } else if (ev.playerRode || ev.playerMove) {
+      } else if (ev.playerRode) {
+        play("ride");
+      } else if (ev.blocked.length > 0) {
+        play("blocked");
+      } else if (ev.playerMove) {
         play("move");
       } else {
         play("wait");
@@ -169,7 +176,7 @@ export function useGame() {
       }
       return result;
     },
-    [store, today, language, state, lost, play, showFlash, level, dailyActive, completed, best, showNudge],
+    [store, today, language, state, lost, play, showFlash, level, dailyActive, secret, completed, best, showNudge],
   );
 
   const undo = useCallback((steps = 1) => {
@@ -233,7 +240,9 @@ export function useGame() {
     restartsLeft: effectiveMode === "challenge" && !dailyActive ? restartsLeft : null,
     restartsCap: CHALLENGE_RESTARTS,
     inherited: session.inherited,
-    nextIndex: state.won && !dailyActive ? nextPuzzle(levelIndex, completed, effectiveMode === "challenge" ? challengeCompleted : undefined) : -1,
+    secret,
+    enterSecret: (id: string) => navigate({ type: "secret", id }),
+    nextIndex: state.won && !secret && !dailyActive ? nextPuzzle(levelIndex, completed, effectiveMode === "challenge" ? challengeCompleted : undefined) : -1,
     retryFrom: (turn: number) => navigate({ type: "retryFrom", turn }),
     selectLevel: (index: number) => navigate({ type: "select", index }),
     preview,

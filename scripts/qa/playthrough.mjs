@@ -30,6 +30,7 @@ async function campaign(page) {
     assert.equal(await turn(page), level.par, level.name);
     const chapterEnd = LEVELS[LEVELS.indexOf(level) + 1]?.chapter !== level.chapter;
     assert.equal(await page.locator(".chapter-clear").count(), Number(chapterEnd), level.name);
+    assert.equal(await page.locator(".win .secret-link").count(), Number(chapterEnd));
     await page.locator(".win-actions .btn-primary").click();
     total += level.par;
   }
@@ -411,6 +412,66 @@ async function daily(page) {
   console.log("Daily: both exits, reload, campaign undo, daily win and replay verified");
 }
 
+async function secrets(page) {
+  const { module: { LEVELS } } = await runnerImport("./src/levels/index.ts");
+  const { module: { SECRETS, NO_WAIT } } = await runnerImport("./src/levels/secrets.ts");
+  const { module: { solveLevel } } = await runnerImport("./src/engine/solver.ts");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.keyboard.press("d");
+  await page.locator(".levels-link").click();
+  assert.equal(await page.locator(".secret-link").count(), 0);
+  await page.keyboard.press("Escape");
+  await page.evaluate(completed => {
+    const key = "dirilend.save";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), completed }));
+  }, LEVELS.map(l => l.id));
+  await page.reload();
+  for (const [i, room] of SECRETS.entries()) {
+    await page.locator(".levels-link").click();
+    await page.locator(".chapter .secret-link").nth(i).click();
+    assert.equal(await page.locator(".key-gate").count(), room.gates.length);
+    const before = await page.locator(".board").boundingBox();
+    await page.locator(".ask-hint").click();
+    await page.locator(".hint-step").waitFor();
+    assert.equal(await page.locator(".hintbar").textContent(), room.tagline);
+    assert.equal(await page.locator(".cockpit[data-cue], .ghost-layer").count(), 0);
+    await page.locator(".ask-hint").click();
+    await page.locator(".cockpit[data-cue]").waitFor();
+    assert.deepEqual(await page.locator(".board").boundingBox(), before);
+    await page.keyboard.press("Escape");
+    if (i === 0) {
+      await page.keyboard.press("d");
+      await page.keyboard.press("e");
+      await page.keyboard.press("2");
+      await page.locator('.key-gate[data-open="true"]').waitFor();
+      await page.reload();
+      await page.locator('.key-gate[data-open="true"]').waitFor();
+      await page.locator(".modeswitch button").last().click();
+      assert.equal(await turn(page), 0);
+      await page.locator(".modeswitch button").first().click();
+      assert.equal(await turn(page), 2);
+      await page.keyboard.press("r");
+    }
+    await page.locator(".board").focus();
+    await solve(page, room, solveLevel);
+    await page.locator(".win .secret-link").click();
+    assert.ok(await page.locator(".dpad-wait").isDisabled());
+    await page.locator(".board").focus();
+    await page.keyboard.press("Space");
+    assert.equal(await turn(page), 0);
+    await solve(page, NO_WAIT[i], solveLevel);
+    await page.locator(".win-actions .btn-primary").click();
+    const data = await saved(page);
+    assert.equal(data.best[room.id], room.par);
+    assert.equal(data.best[NO_WAIT[i].id], NO_WAIT[i].par);
+    assert.equal(data.completed.length, LEVELS.length);
+    assert.equal(await turn(page), 1);
+  }
+  await page.keyboard.press("z");
+  assert.equal(await turn(page), 0);
+  console.log("Secrets: gates, staged hints, reload, five rooms and five no-wait solutions, campaign undo verified");
+}
+
 export async function playthrough(browser, url) {
   const errors = [];
   async function open(context) {
@@ -421,7 +482,7 @@ export async function playthrough(browser, url) {
     await page.locator(".board").waitFor();
     return page;
   }
-  for (const test of [guidance, returningPlayer, touch, linkedTrays, compactLayouts, loss, tabs, daily, campaign]) {
+  for (const test of [guidance, returningPlayer, touch, linkedTrays, compactLayouts, loss, tabs, daily, secrets, campaign]) {
     const options = test === touch || test === linkedTrays ? devices["iPhone 13"] : { viewport: { width: 1440, height: 900 } };
     const context = await browser.newContext({ ...options, reducedMotion: "reduce" });
     try {

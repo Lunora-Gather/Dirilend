@@ -98,7 +98,7 @@
     {
       "id": "l06",
       "name": "双横",
-      "tagline": "两枚横键借出后的相向平台",
+      "tagline": "一枚横键，两段旅程",
       "width": 7,
       "height": 3,
       "rows": [
@@ -702,7 +702,7 @@
     {
       "id": "l14",
       "name": "归位",
-      "tagline": "出口在望，四键未归",
+      "tagline": "出口在望，仍需回收",
       "width": 6,
       "height": 6,
       "rows": [
@@ -1587,7 +1587,7 @@
     {
       "id": "l26",
       "name": "归墟",
-      "tagline": "四键皆出，归途无桥",
+      "tagline": "跨过长轨，回收最后一枚键",
       "width": 10,
       "height": 7,
       "rows": [

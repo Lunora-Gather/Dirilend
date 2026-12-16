@@ -9,7 +9,7 @@ interface HintBarProps {
   onRewind: (steps: number) => void;
 }
 
-/** Only tray operations and problems need visible copy. Keep the full
+/** Clues need visible copy. Exact movement cues already appear on the pad. Keep the full
  * instruction available to screen readers even when the pad shows it. */
 export function HintBar({ flash, advice, onRewind }: HintBarProps) {
   const { tf } = useI18n();

@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DAILY_BOARDS, DAILY_DESIGNS } from "../levels/dailyDesigns";
+import { SECRETS } from "../levels/secrets";
+import { OPENINGS } from "../game/clues";
 import { LEVELS } from "../levels";
 import { ILLEGAL_TEXT } from "../hooks/useGame";
 import { CHAPTERS, DAILY_GEARS, MEDAL_LABEL } from "./progress";
@@ -34,7 +36,8 @@ describe("i18n dictionary", () => {
 
   it("covers campaign, daily, chapter, gear, hint, and medal copy", () => {
     const sources = [
-      ...LEVELS.flatMap((level) => [level.name, level.tagline]),
+      ...Object.values(OPENINGS),
+      ...[...LEVELS, ...SECRETS].flatMap((level) => [level.name, level.tagline]),
       ...DAILY_BOARDS.flatMap((level) => [level.name, level.tagline]),
       ...Object.values(DAILY_DESIGNS).flatMap((design) => [design[1].tagline, design[3].tagline]),
       ...CHAPTERS.flatMap((chapter) => [chapter.name, chapter.tagline]),

@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { clueFor } from "../game/clues";
 import type { Advice, Question } from "../game/advice";
 
-export type AdviceState = Advice | { kind: "loading" };
+type Reply = Advice | { kind: "loading" };
+export type AdviceState = Reply | { kind: "clue"; text: string };
 
 /** Start solving only by explicit request. The identity check also protects
  * against a queued message arriving in the render before effect cleanup. */
 export function useAdvice({ level, state, history }: Question, enabled: boolean) {
   const [request, setRequest] = useState<Question | null>(null);
-  const [reply, setReply] = useState<AdviceState>({ kind: "loading" });
+  const [revealed, setRevealed] = useState(false);
+  const [reply, setReply] = useState<Reply>({ kind: "loading" });
   const current = enabled && request?.state === state && request.level === level ? request : null;
   useEffect(() => {
     if (!current) {
@@ -16,7 +19,7 @@ export function useAdvice({ level, state, history }: Question, enabled: boolean)
     }
     let worker: Worker | undefined;
     let done = false;
-    const finish = (answer: AdviceState) => {
+    const finish = (answer: Reply) => {
       if (!done) setReply(answer);
       done = true;
       worker?.terminate();
@@ -39,12 +42,17 @@ export function useAdvice({ level, state, history }: Question, enabled: boolean)
     };
   }, [current]);
 
+  const clue = current && !revealed && reply.kind === "step" && level.id !== "l01"
+    ? clueFor(level, state, reply.action) : null;
+  const advice: AdviceState | null = clue ? { kind: "clue", text: clue } : current ? reply : null;
   return {
-    advice: current ? reply : null,
+    advice,
     close: () => setRequest(null),
     toggle: () => {
-      if (!enabled || current) setRequest(null);
+      if (clue) setRevealed(true);
+      else if (!enabled || current) setRequest(null);
       else {
+        setRevealed(false);
         setReply({ kind: "loading" });
         setRequest({ level, state, history: history.slice(-32) });
       }

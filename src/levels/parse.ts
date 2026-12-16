@@ -1,4 +1,4 @@
-import type { CellType, LevelData, Pos } from "../engine/types";
+import { ALL_DIRS, type CellType, type LevelData, type Pos } from "../engine/types";
 
 const CELL_CHARS: Record<string, CellType> = {
   ".": "void",
@@ -38,6 +38,15 @@ export function parseLevel(rawLevel: RawLevel): LevelData {
     ids.add(tray.id);
     occupied.add(index);
   }
+  const doors = new Set<number>();
+  for (const gate of rawLevel.gates ?? []) {
+    const index = gate.y * width + gate.x;
+    if (!validPosition(gate) || cells[gate.y][gate.x] !== "floor" || !ALL_DIRS.includes(gate.dir)
+        || doors.has(index) || occupied.has(index) || (gate.x === rawLevel.player.x && gate.y === rawLevel.player.y)) {
+      throw new Error(`Level ${rawLevel.id}: invalid gate`);
+    }
+    doors.add(index);
+  }
   const { linked } = rawLevel;
   if (linked !== undefined && (!Array.isArray(linked) || linked.length !== 2 ||
       linked[0] === linked[1] || !linked.every(id => ids.has(id)))) {
@@ -54,6 +63,8 @@ export function parseLevel(rawLevel: RawLevel): LevelData {
     player: rawLevel.player,
     trays: rawLevel.trays,
     linked,
+    gates: rawLevel.gates,
+    noWait: rawLevel.noWait,
     exit: rawLevel.exit,
     par: rawLevel.par,
     chapter: rawLevel.chapter ?? 1,
