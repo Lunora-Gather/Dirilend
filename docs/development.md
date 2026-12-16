@@ -91,7 +91,7 @@ v4 新增可选字段 `dailyActive`，区分正在玩的棋盘与已暂停的每
 
 ## GitHub Pages
 
-[发布工作流](../.github/workflows/pages.yml) 在远程 macOS 上安装锁定依赖，执行测试、关卡审计和生产构建，再用原生 Safari 完成首关、进入第二关并刷新检查存档和两级提示。拉取请求仅验证，主分支验证通过后发布同一份 `dist/`。Pages 的构建来源选择 GitHub Actions。
+[发布工作流](../.github/workflows/pages.yml) 在远程 macOS 上安装锁定依赖，执行测试、关卡审计和生产构建，再用原生 Safari 完成首关、进入第二关并刷新检查存档和两级提示。随后在隔离会话中写入第一章完成记录，实际操作第一间秘境，验证开门、通关、切换玩法与返回战役。拉取请求仅验证，主分支验证通过后发布同一份 `dist/`。Pages 的构建来源选择 GitHub Actions。
 
 构建使用相对路径。后台 WebKit 默认在 `/Dirilend/` 下验证生产包。线上回归可执行以下命令。
 

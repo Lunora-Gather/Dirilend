@@ -202,7 +202,27 @@
   .levels .chapter-head:has(.secret-link) .chapter-num { display: none; }
   .levels .secret-link { min-height: 40px; padding-inline: 9px; font-size: 12px; }
 }
-.win .secret-link { min-height: 42px; }
+.win-rewards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.win-rewards:has(.secret-link) .win-medal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0;
+  gap: 5px;
+}
+.win .secret-link {
+  min-height: 42px;
+  color: var(--site-accent);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-color: color-mix(in srgb, currentColor 42%, transparent);
+}
+.win .secret-link:hover { border-color: currentColor; }
 .dpad-btn .key-transfer {
   position: absolute;
   inset: 3px;

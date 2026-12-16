@@ -31,6 +31,12 @@ async function campaign(page) {
     const chapterEnd = LEVELS[LEVELS.indexOf(level) + 1]?.chapter !== level.chapter;
     assert.equal(await page.locator(".chapter-clear").count(), Number(chapterEnd), level.name);
     assert.equal(await page.locator(".win .secret-link").count(), Number(chapterEnd));
+    if (chapterEnd) {
+      const medal = await page.locator(".win-medal").boundingBox();
+      const link = await page.locator(".win .secret-link").boundingBox();
+      assert.ok(link.x >= medal.x + medal.width + 8 || link.y >= medal.y + medal.height + 6,
+        "unlock action must be separated from the medal");
+    }
     await page.locator(".win-actions .btn-primary").click();
     total += level.par;
   }

@@ -48,6 +48,7 @@ export function WinOverlay({
   onClose,
 }: WinOverlayProps) {
   const { t, tf, lang } = useI18n();
+  const medal = medalFor(turns, level.par);
   return (
     <Modal title={chapterCleared ? tf("第{ord}章完成", { ord: chapterOrd(lang, level.chapter) }) : t("通关")} onClose={onClose}>
       <div className={chapterCleared ? "win chapter-clear" : "win"}>
@@ -88,18 +89,15 @@ export function WinOverlay({
             </div>
           )}
         </div>
-        {(() => {
-          const medal = medalFor(turns, level.par);
-          return medal ? (
-            <p className={`win-medal stamp-${medal}`}>
-              <MedalIcon medal={medal} size={22} />
-              {t(MEDAL_LABEL[medal])}
-            </p>
-          ) : null;
-        })()}
-        {unlock && <button className="secret-link" type="button" onClick={unlock.open}>
-          <span aria-hidden>✦</span>{unlock.label} →
-        </button>}
+        <div className="win-rewards">
+          {medal && <p className={`win-medal stamp-${medal}`}>
+            <MedalIcon medal={medal} size={22} />
+            {t(MEDAL_LABEL[medal])}
+          </p>}
+          {unlock && <button className="secret-link" type="button" onClick={unlock.open}>
+            <span aria-hidden>✦</span>{unlock.label} →
+          </button>}
+        </div>
         <div className="win-actions">
           <button type="button" className="btn" onClick={onRetry}>
             ⟲ {daily ? t("再玩一次") : t("再试一次")}

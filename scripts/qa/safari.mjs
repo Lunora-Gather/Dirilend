@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { preview } from "vite";
+import { preview, runnerImport } from "vite";
 
 if (process.env.GITHUB_ACTIONS !== "true" || process.platform !== "darwin") {
   throw new Error("Native Safari smoke runs on the macOS Actions runner only.");
@@ -83,6 +83,32 @@ try {
   await click(".ask-hint");
   await waitFor(() => evaluate("return !!document.querySelector('.cockpit[data-cue]')"), "Step missing");
   console.log("Native Safari: layout, lending, riding, recovery, six-turn win, reload and staged hints passed.");
+
+  // Seed only chapter completion in this isolated session. Use native
+  // clicks to enter, open a gate, win, switch rules and return.
+  const { module: { LEVELS } } = await runnerImport("./src/levels/index.ts");
+  await evaluate(`
+    const key = "dirilend.save";
+    const save = JSON.parse(localStorage.getItem(key));
+    save.completed = arguments[0];
+    localStorage.setItem(key, JSON.stringify(save));
+  `, LEVELS.filter(l => l.chapter === 1).map(l => l.id));
+  await request("/refresh", {});
+  await click(".levels-link");
+  await click(".chapter .secret-link");
+  await waitFor(() => evaluate("return document.querySelector('.key-gate')?.dataset.open === 'false'"), "Missing gate");
+  await click(".dpad-right");
+  await click(".deck .nearby");
+  await click('.opt-lend[data-direction="right"]');
+  await waitFor(() => evaluate("return document.querySelector('.key-gate')?.dataset.open === 'true'"), "Gate did not open");
+  await click(".dpad-wait");
+  await click(".opt-recover");
+  await click(".dpad-right");
+  await click(".win .secret-link");
+  await waitFor(() => evaluate("return document.querySelector('.dpad-wait')?.disabled && !document.querySelector('.win')"), "No-wait variant missing");
+  await click(".secret-exit");
+  await waitFor(() => evaluate("return document.querySelector('.level-name')?.textContent.includes('02')"), "Campaign was lost");
+  console.log("Native Safari: chapter unlock, key gate, secret win, no-wait switch and campaign return passed.");
 } finally {
   if (session) await request("", undefined, "DELETE").catch(console.warn);
   driver.kill();
