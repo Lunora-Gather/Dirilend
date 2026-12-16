@@ -1,4 +1,5 @@
-import { useState } from "react";
+import type { CSSProperties } from "react";
+import { Playback, usePlayback } from "./Playback";
 import { getPlayerKeys } from "../engine/engine";
 import type { LevelData } from "../engine/types";
 import type { Frame } from "../game/replay";
@@ -17,9 +18,8 @@ interface Props {
 /** Scrubbing is read-only. Standard wins can explicitly branch from a frame. */
 export function Replay({ level, frames, onRetryFrom, onClose }: Props) {
   const { t, tf } = useI18n();
-  const [position, setPosition] = useState(0);
-  const last = frames.length - 1;
-  const index = Math.min(position, last);
+  const player = usePlayback(frames.length);
+  const { index, last } = player;
   const { state, action, events } = frames[index];
   return (
     <Modal title={t("复盘路线")} onClose={onClose} className="replay">
@@ -35,16 +35,16 @@ export function Replay({ level, frames, onRetryFrom, onClose }: Props) {
         <span>{state.turn} / {frames[last].state.turn}</span>
       </div>
       <input aria-label={t("复盘回合")} type="range" min={frames[0].state.turn} max={frames[last].state.turn} value={state.turn}
-        onChange={event => setPosition(event.currentTarget.valueAsNumber - frames[0].state.turn)} />
+        style={{ "--played": `${100 * index / Math.max(1, last)}%` } as CSSProperties}
+        onChange={event => player.seek(event.currentTarget.valueAsNumber - frames[0].state.turn)} />
+      <Playback player={player} />
       <div className="replay-controls">
-        <button className="btn" disabled={!index} onClick={() => setPosition(index - 1)}>{t("上一步")}</button>
-        <button className="btn" onClick={onClose}>{t("返回结果")}</button>
-        <button className="btn btn-primary" disabled={index === last} onClick={() => setPosition(index + 1)}>{t("下一步")}</button>
+        <button type="button" className="btn" onClick={onClose}>{t("返回结果")}</button>
+        {onRetryFrom && (
+          <button type="button" className="btn btn-primary replay-retry" disabled={index === last}
+            onClick={() => onRetryFrom(state.turn)}>{t("从这里重试")}</button>
+        )}
       </div>
-      {onRetryFrom && (
-        <button type="button" className="btn replay-retry" disabled={index === last}
-          onClick={() => onRetryFrom(state.turn)}>{t("从这里重试")}</button>
-      )}
     </Modal>
   );
 }

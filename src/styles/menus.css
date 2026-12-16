@@ -28,7 +28,15 @@
 .daily-date { flex: none; }
 .daily-modal .daily-design { gap: 12px; padding: 16px 8px; }
 .daily-modal .daily-map { max-height: min(26dvh, 195px); }
-.daily-modal .daily-meta { font: 600 13px/1.4 var(--site-font); font-variant-numeric: tabular-nums; }
+.daily-modal .daily-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 13px/1.4 var(--site-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.daily-meta span:first-child { color: var(--site-muted); border-right: 1px solid var(--rim); padding-right: 12px; }
 .daily-modal .daily-gear { min-width: 0; padding: 9px 2px; }
 .daily-modal .gear-name { letter-spacing: normal; }
 .daily-modal .gear-slack { font-size: 12px; }
@@ -61,38 +69,11 @@
 .settings .setting-row { min-height: 54px; }
 .settings .setting-title { font-weight: 500; }
 .settings .setting-link { color: var(--site-accent); }
-.modal-rules .rule-card p { line-height: 1.55; text-wrap: pretty; }
-.rules .rule-card:not(.rule-card-wide) {
-  display: grid;
-  grid-template-columns: minmax(105px, 32%) minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  column-gap: 14px;
-  row-gap: 4px;
-}
-.rules .rule-card:has(> p + p) { grid-template-rows: repeat(3,auto); }
-.rule-card:not(.rule-card-wide) .rule-diagram { grid-area: 1 / 1 / -1 / 2; align-self: center; width: 100%; }
-.rule-card:not(.rule-card-wide) > p { grid-column: 2; }
-.rule-card:not(.rule-card-wide) .rule-diagram svg { width: 94%; }
-@media (max-width: 540px) {
-  .modal.modal-rules { --modal-pad: 12px; }
-  .rules .rule-card:not(.rule-card-wide) { grid-template-columns: 32% 1fr; padding: 10px; gap: 5px 10px; }
-  .rules .rule-card p { font-size: 12px; }
-  .rule-mode-grid .rule-mode { display: flex; align-items: baseline; gap: 10px; padding: 6px 9px; }
-  .rule-mode-grid .rule-mode > span { flex: none; min-width: 3em; margin: 0; }
-  .rule-win-layout { gap: 10px; }
-  .rule-win-layout .rule-diagram { min-height: 0; height: 64px; }
-  .rule-win-layout .rule-diagram svg { height: 58px; }
-  .modal-rules .rule-diagram { min-height: 48px; }
-  .modal-rules .rule-card:not(.rule-card-wide) svg { height: 42px; }
-  .modal-rules .modal-head h2 { font-size: 17px; }
-  .modal-rules .modal-body { padding-top: 2px; }
-}
 @media (max-height: 500px) and (orientation: landscape) {
   .modal:has(.settings, .win) { --modal-pad: 12px; max-height: calc(100dvh - 32px); }
   .modal:has(.settings, .win) .modal-head { padding-block: 6px; }
   .modal:has(.settings, .win) .modal-body { padding-block: 4px 8px; }
-  .settings .setting-row { min-height: 42px; padding-block: 5px; }
+  .settings .setting-row { min-height: 44px; padding-block: 5px; }
   .win .win-emblem { display: none; }
   .win .win-level { margin: 0; }
   .win .win-actions, .win .win-stats { margin-top: 8px; }
@@ -162,8 +143,14 @@
   .chapter-nav { grid-area: 2 / 1 / 3 / -1; }
   .chapter-nav button { min-height: 40px; font-size: 12px; }
   .levels .campaign-head { gap: 8px; }
-  .levels .campaign-head:has(.campaign-done) .campaign-medals { flex-basis: 100%; }
-  .levels .campaign-done { margin-left: auto; }
+  .levels .campaign-head:has(.campaign-done) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .levels .campaign-head:has(.campaign-done) .campaign-medals { margin: 0; grid-area: 2 / 1; }
+  .levels .campaign-done { grid-area: 1 / 2 / 3 / 3; min-height: 44px; }
+  .levels .campaign-head:has(.campaign-done) .campaign-bar { grid-column: 1 / -1; width: 100%; }
+  :lang(en) .levels .campaign-done { max-width: 110px; white-space: normal; line-height: 1.25; }
 }
 @media (max-width: 495px) {
   .levels .modal-body, .levels .modal-head { padding-inline: 14px; }
@@ -187,6 +174,13 @@
 }
 
 /* Result actions span the same columns on a win, loss or restart. */
+.confirm-change > p {
+  color: var(--site-muted);
+  font-size: 14px;
+  line-height: 1.65;
+  text-align: start;
+  text-wrap: pretty;
+}
 .win .win-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .win-actions .btn { justify-content: center; min-height: 44px; padding: 6px; line-height: 1.3; border-radius: 15px; }
 .win-actions .btn:not(.btn-primary), .replay-controls .btn:not(.btn-primary) {
@@ -196,7 +190,7 @@
 }
 .win-stat + .win-stat { border-left: 1px solid var(--line-1); }
 .win .win-num { font-family: var(--site-font); font-weight: 660; line-height: 1.25; }
-.win .win-label { font-size: 12px; }
+.win .win-label { font-size: 12px; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
 .win .win-level { font-size: 18px; }
 .win .win-medal { margin-top: 0; font-size: 12px; }
 .win .win-dismiss { font-size: 13px; text-decoration: none; }
@@ -207,7 +201,7 @@
   .win .win-links .win-dismiss { min-height: 34px; }
 }
 .settings .setting-row:last-child { border-bottom: none; }
-.settings .setting-link { padding-bottom: 4px; }
+
 .modal:has(.settings) .modal-body { padding-top: 0; }
 .daily-modal .daily-design {
   background: radial-gradient(ellipse at 50% 25%, var(--cap), transparent 80%), var(--well);

@@ -38,8 +38,8 @@ export function ModeConfirmModal({ mode, onConfirm, onClose }: { mode: Mode; onC
   const { t } = useI18n();
   return (
     <Modal title={t("切换模式确认")} onClose={onClose}>
-      <div className="win">
-        <p>{t("切换模式会清除当前棋盘与撤销历史，重新开始本关。")}</p>
+      <div className="win confirm-change">
+        <p>{t("切换后将重开本关，清空撤销记录。")}</p>
         <div className="win-actions">
           <button type="button" className="btn" onClick={onClose}>{t("取消")}</button>
           <button type="button" className="btn btn-primary" onClick={onConfirm}>

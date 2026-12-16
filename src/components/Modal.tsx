@@ -50,10 +50,31 @@ export function Modal({
   }, []);
 
   const trapFocus = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "Tab" || !dialogRef.current) return;
-    const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])',
-    );
+    if (!dialogRef.current || e.defaultPrevented) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      onClose();
+      return;
+    }
+    // WebKit leaves focus on the dialog rather than its inner scroll area.
+    // Keep the native keys of sliders, videos and other fields intact.
+    if (e.key !== "Tab") {
+      const target = e.target as Element;
+      if (e.altKey || e.ctrlKey || e.metaKey || target.closest("input, textarea, select, video, [contenteditable]")) return;
+      const body = dialogRef.current.querySelector<HTMLElement>(".modal-body");
+      if (!body || body.scrollHeight <= body.clientHeight) return;
+      const page = Math.max(48, body.clientHeight - 32);
+      const deltas: Record<string, number> = { ArrowUp: -40, ArrowDown: 40, PageUp: -page, PageDown: page,
+        Home: -body.scrollHeight, End: body.scrollHeight };
+      if (Object.hasOwn(deltas, e.key)) {
+        e.preventDefault();
+        body.scrollTop += deltas[e.key];
+      }
+      return;
+    }
+    const focusables = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], summary, [tabindex]:not([tabindex="-1"])',
+    )).filter(item => !item.closest("[inert]") && (item.matches("summary") || !item.closest("details:not([open])")));
     if (focusables.length === 0) {
       e.preventDefault();
       return;

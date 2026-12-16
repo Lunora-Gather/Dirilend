@@ -245,6 +245,7 @@
   .deck .control-side .btn { min-height: 46px; }
   .cockpit[data-shallow] {
     --separation: clamp(16px, 3.8dvh, 34px);
+    --key-size: clamp(44px, 14.6vw, 64px);
   }
 }
 @media (max-width: 640px) and (orientation: portrait) and (max-height: 760px), (max-width: 360px) {
@@ -291,4 +292,4 @@
   .app .deck { border-radius: 22px; }
 }
 
-.rule-card p, .hintbar > span, .rules-controls p, .win-label, .lose-note { text-wrap: balance; }
+.hintbar > span, .win-label, .lose-note { text-wrap: balance; }

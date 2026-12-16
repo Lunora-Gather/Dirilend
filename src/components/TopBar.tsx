@@ -104,7 +104,7 @@ export function TopBar({ game, open }: Props) {
             </svg>
           )}
         </button>
-        <button type="button" className="btn" onClick={() => open("rules")} aria-label={t("规则手册")} title={t("规则手册")}>
+        <button type="button" className="btn rules-link" onClick={() => open("rules")} aria-label={t("规则手册")} title={t("规则手册")}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="12" cy="12" r="9" />
             <path d="M9.5 9.3a2.6 2.6 0 0 1 5.1.7c0 1.7-2.6 2.2-2.6 3.5" />

@@ -93,7 +93,28 @@ export async function material(browser, url) {
           return [...card.querySelectorAll("p")].every(p => p.getBoundingClientRect().left > right);
         })), `rules text under the diagram at ${width}px`);
     }
-    console.log("Menus: chapter jumps and rules columns verified");
+    await page.setViewportSize({ width: 320, height: 568 });
+    const body = page.locator(".modal-rules .modal-body");
+    const saved = () => page.evaluate(() => localStorage.getItem("dirilend.save"));
+    const before = await saved();
+    assert.equal(await page.locator(".play-toggle").getAttribute("aria-label"), "播放");
+    await page.keyboard.press("PageDown");
+    assert.ok(await body.evaluate(node => node.scrollTop > 0), "PageDown did not scroll the manual");
+    await page.keyboard.press("Home");
+    assert.equal(await body.evaluate(node => node.scrollTop), 0);
+    const next = page.getByRole("button", { name: "下一步", exact: true });
+    for (let step = 1; step <= 6; step++) {
+      await next.click();
+      assert.equal(await page.locator(".lesson-step span").textContent(), step + " / 6");
+    }
+    await page.locator(".lesson-board .is-won").waitFor();
+    await page.locator(".rule-shortcuts summary").click();
+    await page.waitForFunction(() => document.querySelector(".rules-keys").getBoundingClientRect().bottom
+      <= document.querySelector(".modal-body").getBoundingClientRect().bottom + 1);
+    assert.ok(await body.evaluate(node => node.scrollWidth <= node.clientWidth));
+    await page.keyboard.press("Escape");
+    assert.equal(await saved(), before, "demonstration changed the saved game");
+    console.log("Menus: chapter jumps, rules layout, keyboard scrolling, isolated demo and shortcuts verified");
     console.log("Material: mode reversal, cancelled switch, focus and reduced-motion language selection verified");
   } finally {
     await page.close();

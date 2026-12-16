@@ -31,12 +31,10 @@ export function LoseOverlay({ level, turns, cap, restartsLeft, onReplay, onRetry
         </p>
         <div className="win-stats">
           <div className="win-stat">
-            <span className="win-num lose-num">{turns}</span>
+            <span className="win-num lose-num">
+              <span>{turns}</span><small> / <span>{cap}</span></small>
+            </span>
             <span className="win-label">{t("已用回合")}</span>
-          </div>
-          <div className="win-stat">
-            <span className="win-num">{cap}</span>
-            <span className="win-label">{t("回合上限")}</span>
           </div>
           <div className="win-stat">
             <span className="win-num">{level.par}</span>
@@ -50,25 +48,12 @@ export function LoseOverlay({ level, turns, cap, restartsLeft, onReplay, onRetry
           )}
         </div>
         <div className="win-actions">
-          {spent ? (
-            <>
-              <button type="button" className="btn btn-primary" onClick={onRenew}>
-                {t("⟲ 重新挑战")}
-              </button>
-              <button type="button" className="btn" onClick={onLevels}>
-                {t("返回选关")}
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="btn btn-primary" onClick={onRetry}>
-                {t("⟲ 重新开始")}
-              </button>
-              <button type="button" className="btn" onClick={onLevels}>
-                {t("返回选关")}
-              </button>
-            </>
-          )}
+          <button type="button" className="btn" onClick={onLevels}>
+            {t("返回选关")}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={spent ? onRenew : onRetry}>
+            {spent ? t("⟲ 重新挑战") : t("⟲ 重新开始")}
+          </button>
         </div>
         {onReplay && <button type="button" className="win-dismiss" onClick={onReplay}>{t("复盘路线")}</button>}
       </div>

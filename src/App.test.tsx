@@ -487,12 +487,24 @@ describe("reference & completion", () => {
     expect(status.textContent).toContain("H 在 4 列 1 行，持有→键");
   });
 
-  it("opens the rules manual with all five sections", () => {
+  it("steps through the crossing without changing the active game", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "规则手册" }));
     const modal = screen.getByRole("dialog", { name: "规则手册" });
     const heads = within(modal).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(heads).toEqual(["借出", "乘坐", "回收", "同时结算", "通关"]);
+    expect(heads).toEqual(["借出", "乘坐", "回收", "同时结算", "联动", "标准"]);
+    const next = within(modal).getByRole("button", { name: "下一步" });
+    for (let i = 1; i <= 6; i++) {
+      fireEvent.click(next);
+      expect(within(modal).getByText(i + " / 6")).toBeTruthy();
+    }
+    expect(within(modal).getByText("通关")).toBeTruthy();
+    expect(next.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(within(modal).getByRole("button", { name: "上一步" }));
+    expect(within(modal).getByText("5 / 6")).toBeTruthy();
+    fireEvent.keyDown(modal, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector(".topbar")?.textContent).toContain("回合 0");
   });
 
   it("shows the campaign settlement once all campaign levels are complete", () => {
@@ -517,7 +529,7 @@ describe("modal keyboard access", () => {
     expect(document.activeElement).toBe(dialog);
 
     const focusables = Array.from(
-      dialog.querySelectorAll<HTMLElement>("button:not([disabled])"),
+      dialog.querySelectorAll<HTMLElement>("button:not([disabled]), summary"),
     );
     const first = focusables[0];
     const last = focusables[focusables.length - 1];

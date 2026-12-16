@@ -243,7 +243,7 @@
 }
 
 .levelcard.is-locked .levelcard-map {
-  opacity: 0.32;
+  opacity: .56;
   filter: grayscale(0.7);
 }
 
@@ -435,22 +435,24 @@
   border-bottom: 1px solid var(--line-0);
 }
 
-.setting-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
+.setting-toggle {
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .setting-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: calc(14px * var(--site-type));
-  font-weight: 600;
 }
 
-.setting-row small {
-  font-size: calc(11.5px * var(--site-type));
-  color: var(--site-muted);
-  line-height: 1.5;
+.setting-title svg { flex: none; color: var(--site-accent); }
+@media (hover: hover) {
+  .setting-toggle:hover .setting-title { color: var(--site-accent); }
 }
 
 .setting-link {

@@ -320,10 +320,10 @@
   color: var(--site-muted);
   background: transparent;
   box-shadow: none;
-  border-color: var(--line-0);
+  border-color: transparent;
   opacity: 1;
 }
-.levelcard.is-locked .levelcard-index { opacity: .84; }
+.levelcard.is-locked .levelcard-index { opacity: .76; }
 .modal .levelcard.is-current {
   background: color-mix(in srgb, var(--site-accent) 10%, var(--site-surface));
   border-color: color-mix(in srgb, var(--site-accent) 52%, var(--line-0));
@@ -335,7 +335,8 @@
   box-shadow: var(--rim-light);
 }
 .switch {
-  position: relative;
+  display: flex;
+  align-items: center;
   flex: none;
   width: 48px;
   height: 28px;
@@ -346,7 +347,6 @@
   box-shadow: inset 0 1px 4px var(--shade);
   transition: background-color 160ms;
 }
-.switch::before { content: ""; position: absolute; inset: -8px 0; }
 .switch-knob {
   display: block;
   margin-left: 2px;
@@ -357,8 +357,8 @@
   box-shadow: inset 1px 1px 1px #fff, 0 1px 4px #0215294d;
   transition: transform 185ms cubic-bezier(.25,.85,.22,1);
 }
-.switch[aria-checked="true"] { background: #0789a8; border-color: #169dbd; }
-.switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
+.setting-toggle[aria-checked="true"] .switch { background: #0789a8; border-color: #169dbd; }
+.setting-toggle[aria-checked="true"] .switch .switch-knob { transform: translateX(20px); }
 
 /* Put the tray actions on the same recessed track as the mode switch. */
 .app .traypanel {

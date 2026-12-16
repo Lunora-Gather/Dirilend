@@ -25,11 +25,11 @@ export function RunOverModal({ level, onRenew, onLevels, onClose }: RunOverModal
         </p>
         <p className="lose-note">{t("重来次数已用尽。")}</p>
         <div className="win-actions">
-          <button type="button" className="btn btn-primary" onClick={onRenew}>
-            {t("⟲ 重新挑战")}
-          </button>
           <button type="button" className="btn" onClick={onLevels}>
             {t("返回选关")}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onRenew}>
+            {t("⟲ 重新挑战")}
           </button>
         </div>
       </div>

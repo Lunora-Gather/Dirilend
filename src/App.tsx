@@ -445,7 +445,8 @@ function GameScreen({ game }: { game: Game }) {
         />
       )}
       {modal === "demo" && <DemoModal onClose={() => setModal("settings")} />}
-      {modal === "rules" && <RulesModal gates={Boolean(level.gates)} onClose={() => setModal(null)} />}
+      {modal === "rules" && <RulesModal level={level} challenge={game.mode === "challenge"}
+        daily={game.dailyActive} reduceMotion={game.reduceMotion} onClose={() => setModal(null)} />}
       {modal === "daily" && (
         <DailyModal
           today={game.today}

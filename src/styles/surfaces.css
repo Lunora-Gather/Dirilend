@@ -95,30 +95,6 @@
   letter-spacing: 0.06em;
 }
 
-.rule-card {
-  border-color: var(--line-1);
-  border-radius: 14px;
-  background: linear-gradient(155deg, #172535cc, #111c29cc);
-}
-
-.rule-card:hover {
-  border-color: var(--line-2);
-}
-
-.rules-controls {
-  border-color: var(--line-1);
-  border-radius: 14px;
-  background: #0d1722;
-}
-
-[data-theme="light"] .rule-card {
-  background: linear-gradient(155deg, #ffffffcc, #e8eef6cc);
-}
-
-[data-theme="light"] .rules-controls {
-  background: #e3ebf4;
-}
-
 [data-theme="light"] .cell-floor {
   background: linear-gradient(155deg, #d6e0ea, #bdcbd9);
 }

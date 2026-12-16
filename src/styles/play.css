@@ -112,13 +112,39 @@
 .replay .modal-body { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .replay-line, .replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .replay-line { font-size: 13px; font-variant-numeric: tabular-nums; }
-.replay-line span { color: var(--site-muted); }
+.replay-line span { color: var(--site-muted); white-space: nowrap; }
 .replay-board { display: grid; justify-items: center; padding: 10px 4px; }
 .replay-board .board { --board-budget: min(352px, calc(100dvh - 144px)); --cell-max: 72px; }
-.replay input { width: 100%; height: 36px; accent-color: var(--site-accent); cursor: pointer; }
-.replay-controls .btn { padding-inline: 8px; min-height: 40px; }
-.replay .replay-retry { min-height: 40px; justify-content: center; color: var(--site-accent); }
-.replay:has(.replay-retry) .replay-board .board { --board-budget: min(398px, calc(100dvh - 144px)); }
+.replay input {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  width: 100%;
+  height: 34px;
+  background: linear-gradient(to right, var(--site-accent) var(--played), var(--rim) var(--played)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.replay input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--site-accent);
+  background: white;
+  box-shadow: 0 2px 6px var(--shade);
+}
+.replay input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--site-accent);
+  background: white;
+  box-shadow: 0 2px 6px var(--shade);
+}
+@media (forced-colors: active) {
+  .replay input { appearance: auto; }
+}
+.replay-controls .btn { flex: 1; min-width: 0; justify-content: center; padding-inline: 6px; min-height: 44px; }
 @media (max-height: 680px) {
   .modal.replay { --modal-pad: 12px; max-height: calc(100dvh - 32px); }
   .modal.replay .modal-head { padding-block: 6px; }
@@ -130,11 +156,10 @@
   .modal.replay .modal-body {
     grid-template-columns: minmax(0, 1fr) minmax(244px, 1.12fr);
     grid-auto-flow: column;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: repeat(5, auto);
     gap: 6px 14px;
     align-items: center;
   }
-  .modal.replay:has(.replay-retry) .modal-body { grid-template-rows: repeat(5, auto); }
   .replay-board { grid-area: 1 / 1 / -1 / 2; }
   .modal.replay .replay-board .board { --board-budget: 140px; }
   .replay-line { font-size: 12px; }

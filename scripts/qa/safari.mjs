@@ -106,6 +106,15 @@ try {
   await click(".dpad-right");
   await click(".win .secret-link");
   await waitFor(() => evaluate("return document.querySelector('.dpad-wait')?.disabled && !document.querySelector('.win')"), "No-wait variant missing");
+  await click(".rules-link");
+  await click(".playback button:last-child");
+  assert.ok(await evaluate(`return document.querySelector(".lesson-step span").textContent.endsWith("/ 8")
+    && document.querySelector(".lesson-board .key-gate")
+    && !document.querySelector(".rules-keys").textContent.includes("空格")
+    && document.querySelector(".play-toggle").getAttribute("aria-label") === "播放"`), "No-wait lesson mismatch");
+  await click(".modal-rules .opt-close");
+  assert.equal(await evaluate("return document.querySelector('.turnchip-num').textContent.trim()"), "0");
+  console.log("Native Safari: rules demonstration, manual step and game isolation passed.");
   await click(".secret-exit");
   await waitFor(() => evaluate("return document.querySelector('.level-name')?.textContent.includes('02')"), "Campaign was lost");
   console.log("Native Safari: chapter unlock, key gate, secret win, no-wait switch and campaign return passed.");

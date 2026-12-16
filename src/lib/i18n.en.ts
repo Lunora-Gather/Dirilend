@@ -1,6 +1,14 @@
 /** English translations, keyed by the canonical Simplified Chinese source string.
  *  Static strings map 1:1; templates keep the same {var} placeholders as the source. */
 export const EN: Record<string, string> = {
+  "暂停": "Pause",
+  "重播": "Replay",
+  "播放": "Play",
+  "每回合只能移动、借出或回收。": "Each turn you must move, lend or recover a key.",
+  "站上托盘跨过虚空。选择等待，持键的托盘仍会尝试前进一格。": "Ride across a gap. Wait to skip your move while powered trays keep moving.",
+  "站上托盘，随它跨过虚空。": "Stand on a tray to ride across gaps.",
+  "点选托盘后，轻点操作预览，再点确认。": "Select a tray. Tap an action to preview, then tap again to confirm.",
+  "键盘操作": "Keyboard controls",
   "不等待": "No wait",
   "本局不能等待": "Waiting is disabled",
   "借光": "Borrowed Light",
@@ -101,7 +109,7 @@ export const EN: Record<string, string> = {
   "请先选择托盘": "Select a tray first",
   "请靠近托盘": "Move closer to the tray",
   "方向键已借出": "Key already lent",
-  "站在托盘上或旁边，借出一枚键。蓝盘接收 ← →，黄盘接收 ↑ ↓。借出的方向暂时不能走。": "On or beside a tray, lend one key. Blue takes ← → and amber takes ↑ ↓. You cannot walk in the lent direction.",
+  "靠近或站上托盘。蓝盘借左右键，黄盘借上下键。借出的方向暂时不能走。": "Stand on or next to a tray. Blue takes ← or →, amber takes ↑ or ↓. You can’t walk in a lent direction.",
   "站上托盘过虚空。托盘有键时，每回合带你走一格。": "Ride a tray across gaps. With a key it carries you one space per turn.",
   "在托盘上或旁边收回键，托盘就会停下。受阻时托盘仍持键。": "Recover a key on or beside a tray to stop it. Blocked trays keep their keys.",
   "带齐四枚方向键抵达出口。": "Reach the exit with all four keys.",
@@ -113,11 +121,11 @@ export const EN: Record<string, string> = {
   "借出 {arrow} 给 {id}": "Lend {arrow} to {id}",
   "{action} · 还需 {n} 步": "{action} · {n} turns left to solve",
   "重来次数已用尽。": "No restarts left.",
-  "最短 {par} · 上限 {cap} 回合": "Par {par} · Turn cap {cap}",
+  "上限 {cap}": "Turn cap {cap}",
   "+{n} 步": "+{n} turns",
   "无法保存进度，刷新后将重新开始。": "Progress cannot be saved. Reloading starts a new game.",
   "切换关卡": "Change level",
-  "进入「{name}」会清除当前战役棋盘和撤销历史。已获奖牌和最佳成绩会保留。": "Opening “{name}” clears your campaign board and undo history. You keep your medals and personal bests.",
+  "进入「{name}」将重置战役棋盘和撤销记录。奖牌与最佳成绩保留。": "Opening “{name}” resets the campaign board and undo history. Medals and records are kept.",
   "复盘路线": "Review moves",
   "复盘回合": "Review turn",
   "复盘起点": "Start of saved moves",
@@ -171,7 +179,7 @@ export const EN: Record<string, string> = {
   "标准": "Standard",
   "挑战": "Challenge",
   "切换模式确认": "Confirm mode change",
-  "切换模式会清除当前棋盘与撤销历史，重新开始本关。": "Changing mode clears the current board and undo history, then restarts this level.",
+  "切换后将重开本关，清空撤销记录。": "Switching restarts this level and clears your undo history.",
   "取消": "Cancel",
   "确认切换": "Confirm change",
 
@@ -252,7 +260,7 @@ export const EN: Record<string, string> = {
 
   // ── Level select ──
   "选择关卡": "Select level",
-  "战役进度": "Campaign progress",
+  "战役进度": "Progress",
   "战役结算": "Campaign summary",
   "金": "Gold",
   "银": "Silver",

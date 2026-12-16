@@ -34,7 +34,8 @@ export function DailyModal({ today, doneToday, inProgress, needsRestart, lockedG
               <MiniMap level={design} cell={34} />
             </div>
             <span className="daily-meta" role="status">
-              {tf("最短 {par} · 上限 {cap} 回合", { par: design.par, cap: dailyCap(design.par, gear) })}
+              <span>{tf("最短 {n}", { n: design.par })}</span>
+              <span>{tf("上限 {cap}", { cap: dailyCap(design.par, gear) })}</span>
             </span>
           </div>
         )}

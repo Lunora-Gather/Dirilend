@@ -107,8 +107,8 @@ export function LevelSelect({ currentId, secretId, onSecret, confirmChange, comp
     const cancel = () => setPending(null);
     return (
       <Modal key="confirm" title={t("切换关卡")} onClose={cancel}>
-        <div className="win">
-          <p>{tf("进入「{name}」会清除当前战役棋盘和撤销历史。已获奖牌和最佳成绩会保留。", { name: t(LEVELS[pending].name) })}</p>
+        <div className="win confirm-change">
+          <p>{tf("进入「{name}」将重置战役棋盘和撤销记录。奖牌与最佳成绩保留。", { name: t(LEVELS[pending].name) })}</p>
           <div className="win-actions">
             <button type="button" className="btn" onClick={cancel}>{t("取消")}</button>
             <button type="button" className="btn btn-primary" onClick={() => onSelect(pending)}>{t("确认切换")}</button>
@@ -155,11 +155,13 @@ export function LevelSelect({ currentId, secretId, onSecret, confirmChange, comp
               {room && <button className={`secret-link${active ? " is-current" : ""}`}
                 ref={active ? current : undefined}
                 aria-current={active ? "step" : undefined}
-                aria-label={tf("秘境 · {name}", { name: t(room.name) })}
+                aria-label={[tf("秘境 · {name}", { name: t(room.name) }), rushAward && t("不等待") + " ✓"].filter(Boolean).join(" · ")}
                 title={t(room.tagline)} type="button" onClick={() => onSecret(active && secretId ? secretId : room.id)}>
                 {award ? <MedalIcon medal={award} size={15} /> : <span aria-hidden>✦</span>}
                 {t(room.name)}
-                {rushAward && <span aria-label={t("不等待")}>ϟ</span>}
+                {rushAward && <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
+                </svg>}
               </button>}
               <span className="chapter-count">{stats.done}/{stats.total}</span>
             </header>
@@ -197,7 +199,7 @@ export function LevelSelect({ currentId, secretId, onSecret, confirmChange, comp
                         {unlocked ? (
                           <>
                             <span>{t("最短")} {level.par}</span>
-                            {best[level.id] !== undefined && <span>{t("最佳")} {best[level.id]}</span>}
+                            {best[level.id] !== undefined && best[level.id] !== level.par && <span>{t("最佳")} {best[level.id]}</span>}
                           </>
                         ) : (
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>

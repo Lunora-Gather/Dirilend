@@ -57,7 +57,7 @@ export function MiniMap({
           <g key={tray.id} color={horizontal ? "var(--dl-h)" : "var(--dl-v)"}
             transform={`translate(${tray.x * pitch + 6} ${tray.y * pitch + 6}) rotate(${horizontal ? 0 : 90})`}>
             <rect x="-5.2" y="-3.2" width="10.4" height="6.4" rx="2"
-              fill="currentColor" fillOpacity=".27" stroke="currentColor" strokeWidth={cell > 12 ? 0.85 : 1.5} />
+              fill="color-mix(in srgb, currentColor 18%, var(--site-bg))" stroke="currentColor" strokeWidth={cell > 12 ? 0.85 : 1.5} />
             {cell > 12 && (
               <path d="M-2.6 -1.3 -4 0l1.4 1.3M2.6 -1.3 4 0 2.6 1.3" fill="none"
                 stroke="currentColor" strokeWidth=".9" strokeLinecap="round" strokeLinejoin="round" />
@@ -66,7 +66,7 @@ export function MiniMap({
         );
       })}
       <circle cx={level.player.x * pitch + 6} cy={level.player.y * pitch + 6}
-        r={level.trays.some(t => t.x === level.player.x && t.y === level.player.y) ? 2 : 3.2} fill="var(--dl-player)" />
+        r={level.trays.some(t => t.x === level.player.x && t.y === level.player.y) ? 2 : 3.2} fill="var(--dl-player)" stroke="var(--site-bg)" strokeWidth=".45" />
     </svg>
   );
 }

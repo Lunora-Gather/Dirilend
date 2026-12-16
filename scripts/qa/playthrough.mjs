@@ -72,6 +72,19 @@ async function compactLayouts(page) {
   assert.equal((await saved(page)).levelId, last.id);
   for (const [width, height] of [[320, 568], [568, 320], [540, 720], [600, 932], [650, 678], [912, 680], [981, 700]]) {
     await page.setViewportSize({ width, height });
+    if (width === 320) {
+      await page.locator(".levels-link").click();
+      await page.locator(".campaign-done").click();
+      assert.equal(await page.locator(".completion-medals .campaign-medal").count(), 3);
+      assert.ok(await page.locator(".completion").evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return [...node.querySelectorAll(".campaign-medal, .win-stat, .btn")].every(item => {
+          const rect = item.getBoundingClientRect();
+          return rect.left >= box.left - 1 && rect.right <= box.right + 1 && item.scrollWidth <= item.clientWidth + 1;
+        });
+      }), "English campaign summary clipped at 320px");
+      await page.keyboard.press("Escape");
+    }
     const pad = page.locator(".dpad");
     const before = await pad.boundingBox();
     const overflow = await page.evaluate(() => {
@@ -462,6 +475,15 @@ async function secrets(page) {
     await solve(page, room, solveLevel);
     await page.locator(".win .secret-link").click();
     assert.ok(await page.locator(".dpad-wait").isDisabled());
+    if (i === 0) {
+      await page.locator(".rules-link").click();
+      assert.doesNotMatch(await page.locator(".rules-keys").textContent(), /空格/);
+      const next = page.locator(".playback button").last();
+      for (let n = 0; n < 8; n++) await next.click();
+      await page.locator(".lesson-board .is-won").waitFor();
+      await page.keyboard.press("Escape");
+      assert.equal(await turn(page), 0);
+    }
     await page.locator(".board").focus();
     await page.keyboard.press("Space");
     assert.equal(await turn(page), 0);

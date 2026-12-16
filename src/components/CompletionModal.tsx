@@ -69,11 +69,11 @@ export function CompletionModal({ completed, best, challengeCompleted, streak, o
           </div>
         </div>
         <div className="win-actions">
-          <button type="button" className="btn btn-primary" onClick={onLevels}>
-            {t("返回选关")}
-          </button>
           <button type="button" className="btn" onClick={onClose}>
             {t("留在棋盘")}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onLevels}>
+            {t("返回选关")}
           </button>
         </div>
       </div>

@@ -66,8 +66,11 @@ export function WinOverlay({
         )}
         <div className="win-stats">
           <div className="win-stat">
-            <span className="win-num">{turns}</span>
-            <span className="win-label">{t("本次回合")}</span>
+            <span className={newBest ? "win-num is-record" : "win-num"}>{turns}</span>
+            <span className="win-label">
+              {newBest ? t("新纪录") : t("本次回合")}
+              {improvement > 0 && <strong className="best-delta"> −{improvement}</strong>}
+            </span>
           </div>
           <div className="win-stat">
             <span className="win-num">{level.par}</span>
@@ -82,10 +85,10 @@ export function WinOverlay({
               </span>
               <span className="win-label">{t("本次档位")}</span>
             </div>
-          ) : (
+          ) : best !== undefined && best !== turns && (
             <div className="win-stat">
-              <span className={`win-num${newBest ? " is-record" : ""}`}>{best ?? turns}</span>
-              <span className="win-label">{newBest ? t("新纪录") : t("本地最佳")}{improvement > 0 && <strong className="best-delta"> −{improvement}</strong>}</span>
+              <span className="win-num">{best}</span>
+              <span className="win-label">{t("本地最佳")}</span>
             </div>
           )}
         </div>

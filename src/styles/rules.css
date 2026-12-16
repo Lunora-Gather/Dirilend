@@ -1,0 +1,110 @@
+/* Use one reading surface. The playable example is the only raised panel. */
+.modal.modal-rules {
+  width: min(94vw, 740px);
+  max-height: min(94dvh, calc(100dvh - 32px));
+  --modal-pad: clamp(14px, 3vw, 24px);
+}
+.modal-rules .modal-head { padding-block: 14px 8px; }
+.modal-rules .modal-body { padding-top: 0; }
+.rule-goal { margin: 0 0 16px; font-size: 14px; color: var(--site-muted); }
+.rule-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(174px, 30%);
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 15% 0%, color-mix(in srgb,var(--site-accent) 10%,transparent),transparent 85%), var(--well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+.lesson-board { display: grid; place-items: center; min-width: 0; }
+.lesson-board .board { --board-span: 100%; --board-gap: 3px; --board-pad: 4px; pointer-events: none; }
+.lesson-bar, .lesson-step { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.lesson-bar { flex-direction: column; }
+.lesson-step { min-height: 22px; font-size: 13px; text-align: center; }
+.lesson-step span { font-variant-numeric: tabular-nums; color: var(--site-muted); white-space: nowrap; }
+.lesson-step strong { font-weight: 600; }
+.playback { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.playback button, .rule-shortcuts summary {
+  color: var(--site-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.playback button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+.playback svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.playback .play-toggle { color: var(--site-accent); background: var(--shine), var(--lens); box-shadow: var(--button-depth); }
+.playback button:disabled { opacity: .36; cursor: default; }
+@media (hover:hover) { .playback button:enabled:hover { background-color: var(--lift); color: var(--site-accent); } }
+.playback button:active:enabled { transform: scale(var(--press-scale)); }
+.rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 28px; margin-top: 6px; }
+.rule-card { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 14px; align-items: center; padding-block: 15px; }
+.rule-card:nth-child(n+3) { border-top: 1px solid var(--line-1); }
+.rule-card h3 { font-size: 14px; font-weight: 620; margin: 0 0 4px; }
+.rule-card p, .rule-touch { margin: 0; font-size: 13px; color: var(--site-muted); line-height: 1.55; text-wrap: pretty; }
+.rule-diagram { width: 100%; color: var(--dl-h); }
+.diagram-tray { fill: currentColor; fill-opacity: .15; }
+.diagram-ball { fill: var(--dl-player); stroke: none; }
+.vertical-ink { color: var(--dl-v); }
+.door-ink { color: #efd0ff; }
+[data-theme="light"] .door-ink { color: #642794; }
+.rule-touch { display: none; padding-top: 10px; text-align: center; }
+.lesson-board[data-start="true"] .entity { transition: none; }
+@media (min-width: 701px) {
+  .rule-card:first-child:has(.door-ink):nth-last-child(odd) { grid-column: 1 / -1; border-bottom: 1px solid var(--line-1); }
+  .rule-card:first-child:has(.door-ink):nth-last-child(odd) ~ .rule-card:nth-child(3) { border-top: 0; }
+}
+@media (any-pointer:coarse), (hover:none) { .rule-touch { display: block; } }
+.rule-shortcuts { border-top: 1px solid var(--line-1); margin-bottom: -8px; }
+.rule-shortcuts summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+}
+.rule-shortcuts summary::-webkit-details-marker { display:none; }
+.rule-shortcuts summary::after {
+  content: "";
+  border: solid var(--site-muted);
+  border-width: 0 1.6px 1.6px 0;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  transform: rotate(45deg);
+}
+.rule-shortcuts[open] summary::after { transform: rotate(225deg); }
+.rule-shortcuts summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 10px; }
+.rules-keys { display: flex; flex-wrap: wrap; gap: 10px 20px; padding-bottom: 10px; font-size: 12px; }
+.rules-keys > span { display: inline-flex; gap: 5px; align-items: center; }
+.rules-keys kbd { padding: 4px 6px; background: var(--cap); border: 1px solid var(--rim); border-radius: 6px; font: 600 11px/1.2 var(--font-mono); }
+@media (max-width: 700px) {
+  .rules-grid { grid-template-columns: minmax(0,1fr); }
+  .rule-card { padding-block: 10px; gap: 12px; grid-template-columns: 46px minmax(0,1fr); }
+  .rule-card:nth-child(2) { border-top: 1px solid var(--line-1); }
+  .rule-card h3 { margin-bottom: 2px; }
+  .rule-lesson { grid-template-columns: minmax(0,1fr); gap: 10px; padding: 14px 12px 9px; }
+  .lesson-bar { flex-direction: row; justify-content: space-between; gap: 4px; }
+  .lesson-step { flex-wrap: wrap; justify-content: flex-start; text-align: start; gap: 2px 9px; font-size: 12px; }
+  .lesson-step span { font-size: 11px; }
+}
+@media (max-width: 370px) {
+  .lesson-step { flex-direction: column; align-items: flex-start; }
+  .playback { gap: 0; }
+  .rule-lesson { padding-inline: 8px; }
+}
+@media (max-height: 500px) {
+  .modal-rules .modal-head { padding-block: 6px; }
+  .rule-goal { margin-bottom: 8px; }
+  .rule-lesson { padding: 10px 16px; }
+  .lesson-board .board { --board-span: calc(69px * var(--cols)); }
+  .rule-card { padding-block: 10px; }
+}
